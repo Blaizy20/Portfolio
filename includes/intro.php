@@ -70,8 +70,16 @@
 
     <!-- Student Milestone Metrics (Asymmetric Bento Grid Hierarchy) -->
     <div class="milestones-grid">
-        <?php foreach ($data['student_milestones'] as $milestone): ?>
-            <div class="milestone-card <?= !empty($milestone['is_highlight']) ? 'milestone-highlight' : 'milestone-standard' ?>" data-milestone="<?= htmlspecialchars($milestone['id'] ?? '') ?>">
+        <?php foreach ($data['student_milestones'] as $milestone): 
+            $milestoneId = $milestone['id'] ?? '';
+            $isFocal = ($milestoneId === 'practicum');
+            $milestoneClass = 'milestone-card ';
+            $milestoneClass .= !empty($milestone['is_highlight']) ? 'milestone-highlight' : 'milestone-standard';
+            if ($isFocal) {
+                $milestoneClass .= ' milestone-focal';
+            }
+        ?>
+            <div class="<?= $milestoneClass ?>" data-milestone="<?= htmlspecialchars($milestoneId) ?>">
                 <?php if (!empty($milestone['tag'])): ?>
                     <div class="milestone-tag-row">
                         <span class="milestone-tag"><?= htmlspecialchars($milestone['tag']) ?></span>

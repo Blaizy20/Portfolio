@@ -41,6 +41,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initProjectTabs();
     initResumeModal();
     initTouchGestures();
+    initPointerSpotlights();
+    initEmailCopyProximity();
+    initContactFormFlow();
 });
 
 /**
@@ -66,6 +69,29 @@ function initWelcomeScreen() {
 
     const fullHeadline = 'Building responsive interfaces, design systems, and modern web applications.';
     const fullLeadText = "Hi, I'm John Senen Estrella. I'm an aspiring frontend developer and UI/UX designer, currently in my 3rd year taking Bachelor of Science in Information Technology (BSIT) at National University (NU) Baliwag. This portfolio documents my interface experiments, design engineering projects, and the web craft I'm developing along the way.";
+    const originalLeadHtml = typewriterLead ? typewriterLead.innerHTML : '';
+
+    function restoreLeadMarkup() {
+        if (typewriterLead) {
+            if (originalLeadHtml) {
+                typewriterLead.innerHTML = originalLeadHtml;
+            } else {
+                typewriterLead.textContent = fullLeadText;
+            }
+        }
+    }
+
+    function revealIntroImmediate() {
+        if (typewriterText) typewriterText.textContent = fullHeadline;
+        if (typewriterCursor) typewriterCursor.classList.add('is-hidden');
+        restoreLeadMarkup();
+        if (typewriterLeadCursor) typewriterLeadCursor.classList.add('is-hidden');
+        const introSub = document.getElementById('introSubtext');
+        if (introSub) {
+            introSub.classList.remove('staged-subtext-hidden');
+            introSub.classList.add('staged-subtext-visible');
+        }
+    }
 
     let hasDismissed = false;
     let isFullyCompleted = false;
@@ -87,6 +113,7 @@ function initWelcomeScreen() {
         if (sidebar) { sidebar.classList.remove('staged-hidden'); sidebar.classList.add('staged-enter'); }
         if (content) { content.classList.remove('staged-hidden'); content.classList.add('staged-enter'); }
         if (mobileNav) { mobileNav.classList.remove('staged-hidden'); mobileNav.classList.add('staged-enter'); }
+        revealIntroImmediate();
         return;
     }
 
@@ -108,46 +135,43 @@ function initWelcomeScreen() {
     if (typewriterLead) typewriterLead.textContent = '';
     if (typewriterLeadCursor) typewriterLeadCursor.classList.add('is-hidden');
 
-    // Staged loading progression with faster, crisp pauses (~0.5s - 0.6s per gap)
+    const progressBar = welcomeScreen.querySelector('.welcome-progress-bar');
+
+    // Content-bound loading milestones (plain-English voice, waiting on real fonts & document load)
     const STAGES = [
         {
             from: 0,
-            to: 28,
-            duration: 320,
-            status: 'Initializing system runtime & cache...',
-            pauseDuration: 550, // snappy pause ~0.55s
-            pauseStatus: 'Resolving architecture & local modules...'
+            to: 42,
+            duration: 280,
+            status: 'Preparing layout...',
+            pauseDuration: 180,
+            pauseStatus: 'Loading typography...'
         },
         {
-            from: 28,
-            to: 60,
-            duration: 360,
-            status: 'Loading coursework, projects & assets...',
-            pauseDuration: 600, // snappy pause ~0.60s
-            pauseStatus: 'Compiling student database schemas & lab notes...'
+            from: 42,
+            to: 78,
+            duration: 300,
+            status: 'Loading projects & assets...',
+            pauseDuration: 180,
+            pauseStatus: 'Finalizing interface...',
+            waitForFonts: true
         },
         {
-            from: 60,
-            to: 88,
-            duration: 320,
-            status: 'Constructing UI/UX layouts & components...',
-            pauseDuration: 500, // snappy pause ~0.50s
-            pauseStatus: 'Finalizing interface components...'
-        },
-        {
-            from: 88,
+            from: 78,
             to: 100,
             duration: 220,
-            status: 'Mounting portfolio interface...',
-            pauseDuration: 180, // brief settle hold at 100%
+            status: 'Opening portfolio...',
+            pauseDuration: 140,
             pauseStatus: 'Ready'
         }
     ];
 
     function setPercent(pct, text) {
         const clamped = Math.min(100, Math.max(0, pct));
-        if (percentText) percentText.textContent = `${Math.floor(clamped)}%`;
+        const rounded = Math.floor(clamped);
+        if (percentText) percentText.textContent = `${rounded}%`;
         if (progressFill) progressFill.style.width = `${clamped}%`;
+        if (progressBar) progressBar.setAttribute('aria-valuenow', String(rounded));
         if (statusText && text) statusText.textContent = text;
     }
 
@@ -174,14 +198,25 @@ function initWelcomeScreen() {
             if (progress < 1) {
                 activeAnimFrame = requestAnimationFrame(step);
             } else {
-                // Reached target percentage of this stage
                 setPercent(stage.to, stage.pauseStatus);
 
-                // REAL GAP / STOP: Halt for ~1 second!
-                activeStageTimeout = setTimeout(() => {
-                    if (hasDismissed) return;
-                    runStage(stageIndex + 1);
-                }, stage.pauseDuration);
+                const proceed = () => {
+                    activeStageTimeout = setTimeout(() => {
+                        if (hasDismissed) return;
+                        runStage(stageIndex + 1);
+                    }, stage.pauseDuration);
+                };
+
+                if (stage.waitForFonts && document.fonts?.ready) {
+                    Promise.race([
+                        document.fonts.ready,
+                        new Promise(resolve => setTimeout(resolve, 650))
+                    ]).then(() => {
+                        if (!hasDismissed) proceed();
+                    });
+                } else {
+                    proceed();
+                }
             }
         }
 
@@ -268,15 +303,7 @@ function initWelcomeScreen() {
 
         const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (isReduced || !isIntroActive) {
-            if (typewriterText) typewriterText.textContent = fullHeadline;
-            if (typewriterCursor) typewriterCursor.classList.add('is-hidden');
-            if (typewriterLead) typewriterLead.textContent = fullLeadText;
-            if (typewriterLeadCursor) typewriterLeadCursor.classList.add('is-hidden');
-            const introSub = document.getElementById('introSubtext');
-            if (introSub) {
-                introSub.classList.remove('staged-subtext-hidden');
-                introSub.classList.add('staged-subtext-visible');
-            }
+            revealIntroImmediate();
             if (typeof onComplete === 'function') onComplete();
             return;
         }
@@ -322,7 +349,8 @@ function initWelcomeScreen() {
                     lIndex++;
                     typeTimer = setTimeout(typeLead, 9);
                 } else {
-                    // Lead text typed! Brief settle, then reveal subtext
+                    // Lead text typed! Restore rich emphasis, then reveal subtext
+                    restoreLeadMarkup();
                     typeTimer = setTimeout(() => {
                         if (typewriterLeadCursor) typewriterLeadCursor.classList.add('is-hidden');
                         finishTyping();
@@ -438,17 +466,7 @@ function initWelcomeScreen() {
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
 
-        if (typewriterText) typewriterText.textContent = fullHeadline;
-        if (typewriterCursor) typewriterCursor.classList.add('is-hidden');
-
-        if (typewriterLead) typewriterLead.textContent = fullLeadText;
-        if (typewriterLeadCursor) typewriterLeadCursor.classList.add('is-hidden');
-
-        const introSub = document.getElementById('introSubtext');
-        if (introSub) {
-            introSub.classList.remove('staged-subtext-hidden');
-            introSub.classList.add('staged-subtext-visible');
-        }
+        revealIntroImmediate();
 
         document.removeEventListener('keydown', handleKeydown);
     }
@@ -482,14 +500,13 @@ function initWelcomeScreen() {
     }
 
     // Initial calm pre-loading state
-    setPercent(0, 'Connecting to portfolio environment...');
+    setPercent(0, 'Preparing portfolio...');
 
-    // Elegant pre-loading entrance pause:
-    // Allow the welcome card to smoothly enter and settle before the progress bar begins advancing
+    // Brief entrance pause before progress advances
     activeStageTimeout = setTimeout(() => {
         if (hasDismissed) return;
         runStage(0);
-    }, 520);
+    }, 320);
 }
 
 /**
@@ -1162,6 +1179,11 @@ function initSpaRouter() {
         updateSidebarGlassIndicator(true);
         updateMobileGlassIndicator(true);
 
+        if (targetId === 'projects' && typeof window.syncProjectTabPills === 'function') {
+            requestAnimationFrame(() => window.syncProjectTabPills(false));
+            setTimeout(() => window.syncProjectTabPills(false), 120);
+        }
+
         // Update URL hash without causing a default jump
         if (updateHistory) {
             if (window.location.hash !== `#${targetId}`) {
@@ -1435,14 +1457,54 @@ function initCourseworkFilters() {
 
 /**
  * 7. Dual-Mode Project Card Tabs (Overview vs Retrospective)
+ *    - Gliding frosted liquid-glass pill synced to active tab
+ *    - Smooth two-beat exit -> enter cross-settle between panels
  */
 function initProjectTabs() {
     const cards = document.querySelectorAll('.student-project-card');
+    if (!cards.length) return;
+
+    function updateTabPill(card, activeBtn, animate = true) {
+        const pill = card.querySelector('.project-tab-glass-pill');
+        if (!pill || !activeBtn) return;
+
+        const left = activeBtn.offsetLeft;
+        const top = activeBtn.offsetTop;
+        const width = activeBtn.offsetWidth;
+        const height = activeBtn.offsetHeight;
+        if (width === 0 || height === 0) return;
+
+        if (!animate) {
+            pill.style.transition = 'none';
+        } else {
+            pill.style.transition = '';
+        }
+
+        pill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+        pill.style.width = `${width}px`;
+        pill.style.height = `${height}px`;
+        pill.style.opacity = '1';
+
+        if (!animate) {
+            void pill.offsetHeight;
+            pill.style.transition = '';
+        }
+    }
+
+    function syncAllPills(animate = false) {
+        cards.forEach(card => {
+            const activeBtn = card.querySelector('.project-tab-btn.active');
+            if (activeBtn) updateTabPill(card, activeBtn, animate);
+        });
+    }
+
+    window.syncProjectTabPills = syncAllPills;
 
     cards.forEach(card => {
         const tabBtns = card.querySelectorAll('.project-tab-btn');
         const overviewContent = card.querySelector('.tab-overview');
         const retroContent = card.querySelector('.tab-retrospective');
+        let swapTimer = null;
 
         tabBtns.forEach((btn, index) => {
             // Accessible W3C ARIA Tab Navigation (ArrowLeft / ArrowRight)
@@ -1456,7 +1518,9 @@ function initProjectTabs() {
             });
 
             btn.addEventListener('click', () => {
+                if (btn.classList.contains('active')) return;
                 const targetTab = btn.getAttribute('data-tab');
+                const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
                 tabBtns.forEach(b => {
                     b.classList.remove('active');
@@ -1464,31 +1528,62 @@ function initProjectTabs() {
                 });
                 btn.classList.add('active');
                 btn.setAttribute('aria-selected', 'true');
+                updateTabPill(card, btn, !isReduced);
 
-                if (targetTab === 'overview') {
-                    if (overviewContent) overviewContent.classList.add('active');
-                    if (retroContent) retroContent.classList.remove('active');
-                } else if (targetTab === 'retrospective') {
-                    if (overviewContent) overviewContent.classList.remove('active');
-                    if (retroContent) retroContent.classList.add('active');
+                const incoming = targetTab === 'overview' ? overviewContent : retroContent;
+                const outgoing = targetTab === 'overview' ? retroContent : overviewContent;
+
+                if (swapTimer) {
+                    clearTimeout(swapTimer);
+                    swapTimer = null;
                 }
+
+                if (overviewContent) overviewContent.classList.remove('is-exiting');
+                if (retroContent) retroContent.classList.remove('is-exiting');
+
+                if (isReduced || !outgoing || !outgoing.classList.contains('active')) {
+                    if (outgoing) outgoing.classList.remove('active');
+                    if (incoming) incoming.classList.add('active');
+                    return;
+                }
+
+                // Two-beat exit -> enter cross-settle
+                outgoing.classList.remove('active');
+                outgoing.classList.add('is-exiting');
+
+                swapTimer = setTimeout(() => {
+                    outgoing.classList.remove('is-exiting');
+                    if (incoming) incoming.classList.add('active');
+                    swapTimer = null;
+                }, 155);
             });
         });
     });
+
+    syncAllPills(false);
+    window.addEventListener('resize', () => syncAllPills(false));
+    if (document.fonts?.ready) {
+        document.fonts.ready.then(() => syncAllPills(false));
+    }
 }
 
 /**
- * 8. Accessible Resume Modal
+ * 8. Accessible Resume Modal (Focus Trap + Trigger Focus Restore)
  */
 function initResumeModal() {
     const modal = document.getElementById('resumeModal');
+    const dialog = modal ? modal.querySelector('.resume-modal-dialog') : null;
     const openBtns = document.querySelectorAll('#openResumeModalBtn, #profileResumeBtn, #introResumeBtn');
     const closeBtn = document.getElementById('closeResumeModalBtn');
     const closeFooterBtn = document.getElementById('closeResumeModalFooterBtn');
 
     if (!modal) return;
 
-    function openModal() {
+    let lastFocusedTrigger = null;
+    const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function openModal(triggerEl) {
+        lastFocusedTrigger = triggerEl instanceof HTMLElement ? triggerEl : document.activeElement;
         modal.classList.add('modal-open');
         modal.setAttribute('aria-hidden', 'false');
         openBtns.forEach(btn => btn.setAttribute('aria-expanded', 'true'));
@@ -1501,10 +1596,14 @@ function initResumeModal() {
         modal.setAttribute('aria-hidden', 'true');
         openBtns.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
         document.body.style.overflow = '';
-        if (openBtns.length > 0) openBtns[0].focus();
+        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+            lastFocusedTrigger.focus();
+        } else if (openBtns.length > 0) {
+            openBtns[0].focus();
+        }
     }
 
-    openBtns.forEach(btn => btn.addEventListener('click', openModal));
+    openBtns.forEach(btn => btn.addEventListener('click', () => openModal(btn)));
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     if (closeFooterBtn) closeFooterBtn.addEventListener('click', closeModal);
 
@@ -1515,8 +1614,29 @@ function initResumeModal() {
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.classList.contains('modal-open')) {
+        if (!modal.classList.contains('modal-open')) return;
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
             closeModal();
+            return;
+        }
+
+        if (e.key === 'Tab' && dialog) {
+            const focusables = Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR))
+                .filter(el => el.offsetParent !== null);
+            if (!focusables.length) return;
+
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
         }
     });
 }
@@ -1564,7 +1684,7 @@ function initTouchGestures() {
         // - Horizontal speed: completed within 500ms
         // - Strong horizontal bias: Math.abs(diffX) > Math.abs(diffY) * 1.6
         if (Math.abs(diffX) > 55 && Math.abs(diffX) > Math.abs(diffY) * 1.6 && elapsed < 500) {
-            const VALID_SECTIONS = ['intro', 'coursework', 'projects', 'notes', 'experience', 'contact'];
+            const VALID_SECTIONS = ['intro', 'projects', 'contact'];
             const currentActive = document.querySelector('.content-section.spa-active');
             const currentId = currentActive ? currentActive.getAttribute('id') : 'intro';
             const currentIndex = VALID_SECTIONS.indexOf(currentId);
@@ -1584,4 +1704,282 @@ function initTouchGestures() {
             }
         }
     }, { passive: true });
+}
+
+/**
+ * 10. Focused Pointer-Tracking Cursor Spotlights on Interactive Surface Cards
+ */
+function initPointerSpotlights() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const cards = document.querySelectorAll('.milestone-card, .academic-pillar-card, .student-project-card');
+    cards.forEach(card => {
+        card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
+            card.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
+        }, { passive: true });
+    });
+}
+
+/**
+ * 11. Direct Email Inline Copy with Local Proximity Feedback & SVG Stroke-Draw Check
+ */
+function initEmailCopyProximity() {
+    const copyBtn = document.getElementById('copyEmailBtn');
+    const copyPill = document.getElementById('emailCopyPill');
+    if (!copyBtn) return;
+
+    const labelEl = copyBtn.querySelector('.copy-btn-label');
+    let resetTimer = null;
+
+    async function writeClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch (_) {
+            ok = false;
+        }
+        document.body.removeChild(helper);
+        return ok;
+    }
+
+    copyBtn.addEventListener('click', async () => {
+        const email = copyBtn.getAttribute('data-copy-value') || '';
+        if (!email) return;
+
+        let copied = false;
+        try {
+            copied = await writeClipboard(email);
+        } catch (_) {
+            copied = false;
+        }
+
+        if (resetTimer) clearTimeout(resetTimer);
+
+        copyBtn.classList.remove('is-copied');
+        void copyBtn.offsetWidth;
+        copyBtn.classList.add('is-copied');
+        if (labelEl) labelEl.textContent = copied ? 'Copied' : 'Ready';
+
+        if (copyPill) {
+            copyPill.textContent = copied ? 'Email copied' : email;
+            copyPill.setAttribute('aria-hidden', 'false');
+            copyPill.classList.add('is-visible');
+        }
+
+        resetTimer = setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            if (labelEl) labelEl.textContent = 'Copy';
+            if (copyPill) {
+                copyPill.classList.remove('is-visible');
+                copyPill.setAttribute('aria-hidden', 'true');
+            }
+            resetTimer = null;
+        }, 2100);
+    });
+}
+
+/**
+ * 12. Progressive Contact Form: Inline Validation, Micro-Shake & Two-Beat Before -> After Confirmation
+ */
+function initContactFormFlow() {
+    const form = document.getElementById('studentContactForm');
+    const formStage = document.getElementById('contactFormStage');
+    const confirmStage = document.getElementById('contactConfirmStage');
+    const submitBtn = document.getElementById('contactSubmitBtn');
+    const resetBtn = document.getElementById('contactResetBtn');
+    const confirmTitle = document.getElementById('confirmStageTitle');
+    const confirmBody = document.getElementById('confirmStageBody');
+    const confirmMeta = document.getElementById('confirmStageMeta');
+
+    if (!form || !formStage || !confirmStage || !submitBtn) return;
+
+    const submitLabel = submitBtn.querySelector('.submit-btn-label');
+    const nameInput = document.getElementById('contactName');
+    const emailInput = document.getElementById('contactEmail');
+    const subjectInput = document.getElementById('contactSubject');
+    const messageInput = document.getElementById('contactMessage');
+
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function setFieldError(inputEl, message) {
+        if (!inputEl) return;
+        const group = inputEl.closest('.form-group');
+        const errorId = inputEl.getAttribute('aria-describedby');
+        const errorEl = errorId ? document.getElementById(errorId) : null;
+
+        if (message) {
+            if (group) {
+                group.classList.add('has-error');
+                group.classList.remove('is-shaking');
+                void group.offsetWidth;
+                group.classList.add('is-shaking');
+            }
+            inputEl.setAttribute('aria-invalid', 'true');
+            if (errorEl) errorEl.textContent = message;
+        } else {
+            if (group) group.classList.remove('has-error', 'is-shaking');
+            inputEl.removeAttribute('aria-invalid');
+            if (errorEl) errorEl.textContent = '';
+        }
+    }
+
+    [nameInput, emailInput, messageInput].forEach(inputEl => {
+        if (!inputEl) return;
+        inputEl.addEventListener('input', () => setFieldError(inputEl, ''));
+    });
+
+    function showConfirmTwoBeat(senderName, senderEmail, senderSubject) {
+        const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cleanName = senderName.trim();
+
+        if (confirmTitle) confirmTitle.textContent = `Thanks for reaching out, ${cleanName}`;
+        if (confirmBody) {
+            confirmBody.textContent = 'Your note was received. I review messages regularly and will reply directly to your email.';
+        }
+        if (confirmMeta) {
+            const topicLine = senderSubject.trim() ? ` · Topic: ${senderSubject.trim()}` : '';
+            confirmMeta.textContent = `Reply address: ${senderEmail.trim()}${topicLine}`;
+        }
+
+        if (isReduced) {
+            formStage.hidden = true;
+            confirmStage.hidden = false;
+            confirmStage.classList.remove('is-exiting');
+            confirmStage.classList.add('is-entering');
+            if (resetBtn) resetBtn.focus();
+            return;
+        }
+
+        // Beat 1: Compress & fade departing form (~230ms)
+        formStage.classList.remove('is-entering');
+        formStage.classList.add('is-exiting');
+
+        setTimeout(() => {
+            formStage.hidden = true;
+            formStage.classList.remove('is-exiting');
+
+            // Beat 2: Poised upward glide-in + spring checkmark pop (~400ms)
+            confirmStage.hidden = false;
+            confirmStage.classList.remove('is-exiting', 'is-entering');
+            void confirmStage.offsetWidth;
+            confirmStage.classList.add('is-entering');
+            if (resetBtn) resetBtn.focus();
+        }, 230);
+    }
+
+    function restoreFormTwoBeat() {
+        const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        form.reset();
+        [nameInput, emailInput, messageInput].forEach(el => setFieldError(el, ''));
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('is-loading', 'is-done');
+        if (submitLabel) submitLabel.textContent = 'Send Note';
+
+        if (isReduced) {
+            confirmStage.hidden = true;
+            confirmStage.classList.remove('is-entering', 'is-exiting');
+            formStage.hidden = false;
+            if (nameInput) nameInput.focus();
+            return;
+        }
+
+        // Symmetric two-beat reverse
+        confirmStage.classList.remove('is-entering');
+        confirmStage.classList.add('is-exiting');
+
+        setTimeout(() => {
+            confirmStage.hidden = true;
+            confirmStage.classList.remove('is-exiting');
+
+            formStage.hidden = false;
+            formStage.classList.remove('is-exiting', 'is-entering');
+            void formStage.offsetWidth;
+            formStage.classList.add('is-entering');
+            if (nameInput) nameInput.focus();
+        }, 230);
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', restoreFormTwoBeat);
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const nameVal = (nameInput?.value || '').trim();
+        const emailVal = (emailInput?.value || '').trim();
+        const subjectVal = (subjectInput?.value || '').trim();
+        const messageVal = (messageInput?.value || '').trim();
+
+        let firstInvalid = null;
+
+        if (!nameVal) {
+            setFieldError(nameInput, 'Enter your name');
+            firstInvalid = firstInvalid || nameInput;
+        } else {
+            setFieldError(nameInput, '');
+        }
+
+        if (!emailVal || !EMAIL_REGEX.test(emailVal)) {
+            setFieldError(emailInput, 'Enter a valid email address');
+            firstInvalid = firstInvalid || emailInput;
+        } else {
+            setFieldError(emailInput, '');
+        }
+
+        if (!messageVal) {
+            setFieldError(messageInput, 'Write a brief message before sending');
+            firstInvalid = firstInvalid || messageInput;
+        } else {
+            setFieldError(messageInput, '');
+        }
+
+        if (firstInvalid) {
+            firstInvalid.focus();
+            return;
+        }
+
+        const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        submitBtn.disabled = true;
+        submitBtn.classList.add('is-loading');
+        if (submitLabel) submitLabel.textContent = 'Sending...';
+
+        const payload = new FormData(form);
+        payload.set('student_contact_submit', '1');
+
+        try {
+            await fetch(window.location.pathname + window.location.search, {
+                method: 'POST',
+                body: payload,
+                headers: { 'X-Requested-With': 'fetch' }
+            });
+        } catch (_) {
+            // Gracefully continue in local/static preview environments
+        }
+
+        submitBtn.classList.remove('is-loading');
+        submitBtn.classList.add('is-done');
+        if (submitLabel) submitLabel.textContent = 'Sent';
+
+        setTimeout(() => {
+            showConfirmTwoBeat(nameVal, emailVal, subjectVal);
+        }, isReduced ? 40 : 420);
+    });
 }

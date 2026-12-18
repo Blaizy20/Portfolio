@@ -20,7 +20,7 @@ function render_student_project_diagram(string $id): string {
                 <text x="87.5" y="97" fill="#a1a1aa" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">Mobile Member App</text>
 
                 <!-- Arrow 1 (Cleanly positioned in 35px gap) -->
-                <line x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="189,66 195,70 189,74" fill="#ffffff"/>
 
                 <!-- REST API & Tenant Middleware -->
@@ -30,7 +30,7 @@ function render_student_project_diagram(string $id): string {
                 <text x="270" y="94" fill="#9ca3af" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">Role-Based Guard</text>
 
                 <!-- Arrow 2 (Cleanly positioned in 35px gap) -->
-                <line x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="374,66 380,70 374,74" fill="#ffffff"/>
 
                 <!-- Multi-Tenant MySQL -->
@@ -51,7 +51,7 @@ SVG;
                 <text x="87.5" y="94" fill="#9ca3af" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">GPS Geolocation</text>
 
                 <!-- Arrow 1 -->
-                <line x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="189,66 195,70 189,74" fill="#ffffff"/>
 
                 <!-- Leaflet Mapping & Django Engine -->
@@ -61,7 +61,7 @@ SVG;
                 <text x="270" y="94" fill="#9ca3af" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">Django API Core</text>
 
                 <!-- Arrow 2 -->
-                <line x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="374,66 380,70 374,74" fill="#ffffff"/>
 
                 <!-- Municipal Analytics -->
@@ -82,7 +82,7 @@ SVG;
                 <text x="87.5" y="94" fill="#9ca3af" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">Transition Matrix</text>
 
                 <!-- Arrow 1 -->
-                <line x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="189,66 195,70 189,74" fill="#ffffff"/>
 
                 <!-- SQL Validation Suite -->
@@ -92,7 +92,7 @@ SVG;
                 <text x="270" y="94" fill="#9ca3af" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">Ledger Audit Queries</text>
 
                 <!-- Arrow 2 -->
-                <line x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="374,66 380,70 374,74" fill="#ffffff"/>
 
                 <!-- Railway Deployment -->
@@ -113,7 +113,7 @@ SVG;
                 <text x="87.5" y="94" fill="#9ca3af" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">Zero Dependencies</text>
 
                 <!-- Arrow 1 -->
-                <line x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="163" y1="70" x2="191" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="189,66 195,70 189,74" fill="#ffffff"/>
 
                 <!-- SSR Engine -->
@@ -123,7 +123,7 @@ SVG;
                 <text x="270" y="94" fill="#9ca3af" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="500" text-anchor="middle">WCAG 2.1 AA</text>
 
                 <!-- Arrow 2 -->
-                <line x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line class="diagram-flow-line" x1="348" y1="70" x2="376" y2="70" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-dasharray="3 3"/>
                 <polygon points="374,66 380,70 374,74" fill="#ffffff"/>
 
                 <!-- SPA View Controller -->
@@ -143,7 +143,7 @@ SVG;
     <div class="section-heading">
         <h2 class="section-title">Projects &amp; Systems</h2>
         <p class="section-subtitle">
-            Core systems developed across multi-tenant financial technology, civic incident reporting, and modern web architectures. Toggle between Overview, Technical Details, and What Broke &amp; Learned on any card.
+            Selected work spanning cooperative lending, civic incident reporting, and web architecture. Switch between Overview &amp; Diagram and What Broke &amp; Key Lessons on any card.
         </p>
     </div>
 
@@ -177,23 +177,30 @@ SVG;
                            target="_blank" 
                            rel="noopener noreferrer" 
                            class="btn-icon-link" 
-                           aria-label="View source code on GitHub">
+                           aria-label="View <?= htmlspecialchars($project['title']) ?> source code on GitHub">
                             <?= render_icon('github') ?>
                             <span>Code</span>
                         </a>
-                        <a href="<?= htmlspecialchars($project['live_url']) ?>" 
-                           target="_blank" 
-                           rel="noopener noreferrer" 
-                           class="btn-icon-link" 
-                           aria-label="View live project demo">
-                            <?= render_icon('external-link') ?>
-                            <span>Demo</span>
-                        </a>
+                        <?php
+                            $liveUrl = $project['live_url'] ?? '';
+                            $hasDistinctLive = !empty($liveUrl) && $liveUrl !== ($project['github_url'] ?? '');
+                            $isInternalLive = str_starts_with($liveUrl, '#');
+                        ?>
+                        <?php if ($hasDistinctLive): ?>
+                            <a href="<?= htmlspecialchars($liveUrl) ?>" 
+                               <?= $isInternalLive ? '' : 'target="_blank" rel="noopener noreferrer"' ?>
+                               class="btn-icon-link <?= $isInternalLive ? 'btn-icon-link--internal' : 'btn-icon-link--external' ?>" 
+                               aria-label="<?= $isInternalLive ? 'Jump to ' . htmlspecialchars($project['title']) : 'Open live demo for ' . htmlspecialchars($project['title']) ?>">
+                                <?= render_icon($isInternalLive ? 'arrow-right' : 'external-link') ?>
+                                <span><?= $isInternalLive ? 'Explore' : 'Live Demo' ?></span>
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </div>
 
                 <!-- Interactive Mode Tabs -->
                 <div class="project-tabs" role="tablist" aria-label="Project card view modes">
+                    <div class="project-tab-glass-pill" aria-hidden="true"></div>
                     <button type="button" 
                             class="project-tab-btn active" 
                             data-tab="overview" 
