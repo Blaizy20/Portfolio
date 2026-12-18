@@ -55,7 +55,7 @@ $focusSpecs = [
 
 $techChips = ['TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'PHP 8', 'MySQL'];
 ?>
-<section class="hero-section" id="overview" aria-labelledby="heroHeading">
+<section class="hero-section" id="overview" tabindex="-1" aria-labelledby="heroHeading">
     <div class="container">
         <div class="hero-grid">
             <!-- Left Column: Bold Left-Aligned Editorial Thesis -->

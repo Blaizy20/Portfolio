@@ -354,6 +354,17 @@ p {
     contain-intrinsic-size: auto none auto 720px;
 }
 
+/* Native Anchor Scroll Offset & Keyboard-Safe Section Focus */
+.hero-section[id],
+.page-section[id] {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.hero-section[tabindex="-1"]:focus:not(:focus-visible),
+.page-section[tabindex="-1"]:focus:not(:focus-visible) {
+    outline: none;
+}
+
 /* Focused Pointer-Tracking Card Spotlight */
 .spotlight-card {
     position: relative;
@@ -610,12 +621,16 @@ p {
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text-secondary);
-    transition: transform 240ms var(--ease-crisp), color 180ms ease, background-color 180ms ease;
+    transition: transform 200ms var(--ease-crisp), color 120ms ease, background-color 140ms ease;
 }
 
 .header-nav-link.is-active {
     color: var(--text-primary);
     font-weight: 600;
+}
+
+.header-nav-link:active {
+    transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -639,7 +654,7 @@ p {
     background: var(--brand-primary);
     opacity: 0;
     pointer-events: none;
-    transition: transform 380ms var(--ease-silk), width 340ms var(--ease-silk), opacity 200ms ease;
+    transition: transform 250ms var(--ease-crisp), width 230ms var(--ease-crisp), opacity 160ms ease;
 }
 
 .header-right {
@@ -848,7 +863,7 @@ p {
     box-shadow: var(--glass-specular);
     pointer-events: none;
     opacity: 0;
-    transition: transform 420ms var(--ease-glass), width 360ms ease, height 360ms ease, opacity 200ms ease;
+    transition: transform 280ms var(--ease-glass), width 250ms var(--ease-glass), height 240ms ease, opacity 160ms ease;
 }
 
 .mobile-drawer-link {
@@ -4384,7 +4399,7 @@ dialog.resume-modal-dialog[open]:where(:not([data-closing]))::backdrop {
         box-shadow: var(--shadow-sm), var(--glass-specular);
         pointer-events: none;
         opacity: 0;
-        transition: transform 440ms var(--ease-glass), width 380ms var(--ease-glass), height 360ms ease, opacity 220ms ease;
+        transition: transform 280ms var(--ease-glass), width 250ms var(--ease-glass), height 240ms ease, opacity 160ms ease;
     }
 
     .mobile-nav-item {
@@ -4397,7 +4412,11 @@ dialog.resume-modal-dialog[open]:where(:not([data-closing]))::backdrop {
         justify-content: center;
         gap: 0.12rem;
         color: var(--text-muted);
-        transition: color 180ms ease;
+        transition: color 120ms ease, transform 140ms var(--ease-crisp);
+    }
+
+    .mobile-nav-item:active {
+        transform: scale(0.94);
     }
 
     .mobile-nav-item.is-active {

@@ -130,6 +130,8 @@ function initGuidedNavigation() {
 
     let scrollAnimFrame = null;
     let activeId = 'overview';
+    let lockedTargetId = null;
+    let spyUnlockTimer = null;
 
     function movePill(pillEl, targetEl, animate = true) {
         if (!pillEl || !targetEl) return;
@@ -174,12 +176,17 @@ function initGuidedNavigation() {
 
     function setActiveNav(id, animate = true) {
         activeId = id;
+        let activeDesktopLink = null;
+        let activeMobileItem = null;
+        let activeDrawerLink = null;
+
+        // Toggle active classes and ARIA first so post-weight layout measurements are exact
         navLinks.forEach(link => {
             const match = link.getAttribute('data-nav') === id;
             link.classList.toggle('is-active', match);
             if (match) {
                 link.setAttribute('aria-current', 'location');
-                moveUnderline(link, animate);
+                activeDesktopLink = link;
             } else {
                 link.removeAttribute('aria-current');
             }
@@ -190,7 +197,7 @@ function initGuidedNavigation() {
             item.classList.toggle('is-active', match);
             if (match) {
                 item.setAttribute('aria-current', 'location');
-                movePill(mobilePill, item, animate);
+                activeMobileItem = item;
             } else {
                 item.removeAttribute('aria-current');
             }
@@ -199,14 +206,53 @@ function initGuidedNavigation() {
         drawerLinks.forEach(link => {
             const match = link.getAttribute('data-nav') === id;
             link.classList.toggle('is-active', match);
-            if (match) movePill(drawerPill, link, animate);
+            if (match) {
+                link.setAttribute('aria-current', 'location');
+                activeDrawerLink = link;
+            } else {
+                link.removeAttribute('aria-current');
+            }
         });
+
+        if (activeDesktopLink) moveUnderline(activeDesktopLink, animate);
+        if (activeMobileItem) movePill(mobilePill, activeMobileItem, animate);
+        if (activeDrawerLink) movePill(drawerPill, activeDrawerLink, animate);
     }
 
     window.syncNavIndicators = (animate = false) => setActiveNav(activeId, animate);
 
-    function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+    }
+
+    function getTargetY(targetEl) {
+        const headerHeight = header ? header.offsetHeight : 68;
+        const rawY = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        return Math.max(0, Math.min(rawY, maxScroll));
+    }
+
+    function releaseSpyLockAfterSettle(delay = 140) {
+        if (spyUnlockTimer) clearTimeout(spyUnlockTimer);
+        spyUnlockTimer = setTimeout(() => {
+            lockedTargetId = null;
+            spyUnlockTimer = null;
+        }, delay);
+    }
+
+    function cancelProgrammaticScroll(syncSpy = false) {
+        if (scrollAnimFrame) {
+            cancelAnimationFrame(scrollAnimFrame);
+            scrollAnimFrame = null;
+        }
+        if (spyUnlockTimer) {
+            clearTimeout(spyUnlockTimer);
+            spyUnlockTimer = null;
+        }
+        if (lockedTargetId !== null) {
+            lockedTargetId = null;
+            if (syncSpy) updateSpy(true);
+        }
     }
 
     function triggerArrivalHighlight(sectionEl) {
@@ -217,7 +263,7 @@ function initGuidedNavigation() {
         setTimeout(() => sectionEl.classList.remove('is-arrived'), 1300);
     }
 
-    function smoothGlideTo(targetSelector) {
+    function smoothGlideTo(targetSelector, options = {}) {
         const id = targetSelector.replace(/^#/, '');
         const target = document.getElementById(id);
         if (!target) return;
@@ -226,38 +272,62 @@ function initGuidedNavigation() {
             window.closeMobileDrawer();
         }
 
-        const headerHeight = header ? header.offsetHeight : 68;
-        const targetY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 16);
+        if (scrollAnimFrame) {
+            cancelAnimationFrame(scrollAnimFrame);
+            scrollAnimFrame = null;
+        }
+        if (spyUnlockTimer) {
+            clearTimeout(spyUnlockTimer);
+            spyUnlockTimer = null;
+        }
 
+        // Lock scroll spy to the clicked destination before scrolling begins so the
+        // desktop underline and mobile glass pill highlight immediately and never snap back.
+        lockedTargetId = id;
         setActiveNav(id, true);
 
+        const finishGlide = () => {
+            scrollAnimFrame = null;
+            if (options.focusTarget) {
+                try {
+                    target.focus({ preventScroll: true });
+                } catch (_) {}
+            }
+            triggerArrivalHighlight(target);
+            releaseSpyLockAfterSettle(140);
+        };
+
+        const initialTargetY = getTargetY(target);
+
         if (isReducedMotion()) {
-            window.scrollTo({ top: targetY, behavior: 'auto' });
+            window.scrollTo({ top: initialTargetY, behavior: 'auto' });
+            finishGlide();
             return;
         }
-
-        if (scrollAnimFrame) cancelAnimationFrame(scrollAnimFrame);
 
         const startY = window.scrollY;
-        const distance = targetY - startY;
-        if (Math.abs(distance) < 4) {
-            triggerArrivalHighlight(target);
+        const initialDistance = initialTargetY - startY;
+        if (Math.abs(initialDistance) < 4) {
+            finishGlide();
             return;
         }
 
-        const duration = Math.min(880, Math.max(520, Math.abs(distance) * 0.48));
+        const duration = Math.min(680, Math.max(380, Math.abs(initialDistance) * 0.32));
         const startTime = performance.now();
 
         function step(now) {
             const elapsed = now - startTime;
             const progress = Math.min(1, elapsed / duration);
-            window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+            // Re-read target Y dynamically so content-visibility: auto sections stay exact
+            const liveTargetY = getTargetY(target);
+            const nextY = startY + (liveTargetY - startY) * easeOutCubic(progress);
+            window.scrollTo(0, nextY);
 
             if (progress < 1) {
                 scrollAnimFrame = requestAnimationFrame(step);
             } else {
-                scrollAnimFrame = null;
-                triggerArrivalHighlight(target);
+                window.scrollTo(0, getTargetY(target));
+                finishGlide();
             }
         }
 
@@ -275,7 +345,7 @@ function initGuidedNavigation() {
         const targetId = hash.slice(1);
         if (sectionIds.includes(targetId)) {
             e.preventDefault();
-            smoothGlideTo(hash);
+            smoothGlideTo(hash, { focusTarget: e.detail === 0 });
             if (window.location.hash !== hash) {
                 try {
                     history.pushState(null, '', hash);
@@ -284,10 +354,32 @@ function initGuidedNavigation() {
         }
     });
 
-    // Scroll Spy
+    // Release programmatic scroll lock immediately if the user manually scrolls mid-glide
+    window.addEventListener('wheel', () => {
+        if (lockedTargetId !== null) cancelProgrammaticScroll(true);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', () => {
+        if (lockedTargetId !== null) cancelProgrammaticScroll(true);
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+        if (lockedTargetId === null) return;
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+            cancelProgrammaticScroll(true);
+        }
+    });
+
+    window.addEventListener('popstate', () => {
+        const hashId = window.location.hash.replace(/^#/, '');
+        if (sectionIds.includes(hashId)) {
+            smoothGlideTo(`#${hashId}`);
+        }
+    });
+
+    // Scroll Spy (tracks manual scrolling without overriding clicked navigation targets)
     let spyTicking = false;
-    function updateSpy() {
-        spyTicking = false;
+    function resolveActiveSection() {
         const offset = (header ? header.offsetHeight : 68) + window.innerHeight * 0.28;
         let current = sectionIds[0];
 
@@ -303,15 +395,24 @@ function initGuidedNavigation() {
             current = 'contact';
         }
 
+        return current;
+    }
+
+    function updateSpy(animate = true) {
+        spyTicking = false;
+        if (lockedTargetId !== null) return;
+
+        const current = resolveActiveSection();
         if (current !== activeId) {
-            setActiveNav(current, true);
+            setActiveNav(current, animate);
         }
     }
 
     window.addEventListener('scroll', () => {
+        if (lockedTargetId !== null) return;
         if (!spyTicking) {
             spyTicking = true;
-            requestAnimationFrame(updateSpy);
+            requestAnimationFrame(() => updateSpy(true));
         }
     }, { passive: true });
 
@@ -320,8 +421,16 @@ function initGuidedNavigation() {
         document.fonts.ready.then(() => setActiveNav(activeId, false));
     }
 
-    setActiveNav('overview', false);
-    setTimeout(() => setActiveNav(activeId, false), 140);
+    const initialHash = window.location.hash.replace(/^#/, '');
+    const initialId = sectionIds.includes(initialHash) ? initialHash : resolveActiveSection();
+    setActiveNav(initialId, false);
+    setTimeout(() => {
+        if (lockedTargetId === null) {
+            setActiveNav(resolveActiveSection(), false);
+        } else {
+            setActiveNav(activeId, false);
+        }
+    }, 140);
 }
 
 /* ==========================================================================

@@ -26,7 +26,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['student_conta
     }
 }
 ?>
-<section class="page-section contact-section" id="contact" aria-labelledby="contactHeading">
+<section class="page-section contact-section" id="contact" tabindex="-1" aria-labelledby="contactHeading">
     <div class="container">
         <div class="contact-architectural-frame reveal-block">
             <div class="contact-grid">

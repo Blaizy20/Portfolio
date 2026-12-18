@@ -241,7 +241,7 @@ $coreCourses = [
 <!-- =========================================================================
      SECTION 02: SELECTED WORK (ARCHIVE LEDGER + FLIP FILTER + FULLSCREEN READER)
      ========================================================================= -->
-<section class="page-section work-section" id="work" aria-labelledby="workHeading">
+<section class="page-section work-section" id="work" tabindex="-1" aria-labelledby="workHeading">
     <div class="container">
         <div class="section-head reveal-block">
             <div class="section-head-meta">
@@ -406,7 +406,7 @@ $coreCourses = [
 <!-- =========================================================================
      SECTION 03: CRAFT & ACADEMIC FOUNDATIONS (MULTI-AXIS 5fr / 7fr BENTO)
      ========================================================================= -->
-<section class="page-section foundations-section" id="foundations" aria-labelledby="foundationsHeading">
+<section class="page-section foundations-section" id="foundations" tabindex="-1" aria-labelledby="foundationsHeading">
     <div class="container">
         <div class="section-head reveal-block">
             <div class="section-head-meta">
