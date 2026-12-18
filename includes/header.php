@@ -1,16 +1,19 @@
 <?php
 /**
  * Site Header Template
- * Contains HTML <head>, accessibility skip link, and sleek top navigation bar
- * housing the logo/branding, sidebar collapse toggle, external links, and theme switcher.
+ * Architectural top bar with bespoke emblem & wordmark, left-anchored nav links,
+ * shared-element Command Palette trigger (Ctrl/Cmd+K), Resume CTA, theme switcher,
+ * and frosted liquid-glass mobile drawer.
  */
+
+$cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f9fa">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f3f6">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d11">
     <meta name="color-scheme" content="dark light">
     <title><?= htmlspecialchars($data['site']['title']) ?></title>
@@ -21,74 +24,140 @@
     <meta property="og:title" content="<?= htmlspecialchars($data['site']['title']) ?>">
     <meta property="og:description" content="<?= htmlspecialchars($data['site']['meta_description']) ?>">
 
-    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="assets/css/style.css">
-    
-    <noscript>
-        <style>
-            .welcome-screen { display: none !important; }
-            .site-header.staged-hidden,
-            .site-sidebar.staged-hidden,
-            .main-content.staged-hidden,
-            .mobile-bottom-nav.staged-hidden {
-                opacity: 1 !important;
-                transform: none !important;
-                filter: none !important;
-                pointer-events: auto !important;
-            }
-        </style>
-    </noscript>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('portfolio-theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (_) {}
+        })();
+    </script>
+
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= $cssVersion ?>">
 </head>
-<body class="welcome-locked">
+<body>
 
-<?php require_once __DIR__ . '/welcome_screen.php'; ?>
-<?php // Interactive tour disabled for now as per user request: require_once __DIR__ . '/game_hud.php'; ?>
+<!-- Scroll-Linked Reading Progress Hairline -->
+<div class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-fill" id="readingProgressFill"></div>
+</div>
 
 <a href="#mainContent" class="skip-link">Skip to main content</a>
 
-<!-- Sleek Top Header: Brand, Theme Toggle & Utility Controls -->
+<!-- Purposeful Architectural Header -->
 <header class="site-header" id="siteHeader">
     <div class="header-inner">
         <div class="header-left">
-            <a href="#intro" class="header-brand" aria-label="<?= htmlspecialchars($data['site']['author']) ?> - Home">
-                <span class="header-brand-badge"><?= strtoupper(substr($data['site']['author'], 0, 1)) ?></span>
-                <span class="header-brand-name"><?= htmlspecialchars($data['site']['author']) ?></span>
+            <a href="#overview" class="header-brand" aria-label="<?= htmlspecialchars($data['site']['author']) ?> — Back to top">
+                <span class="header-emblem"><?= render_icon('brand-mark', 'brand-mark-svg') ?></span>
+                <span class="header-wordmark"><?= htmlspecialchars($data['site']['author']) ?></span>
             </a>
+
+            <span class="header-divider" aria-hidden="true"></span>
+
+            <nav class="header-nav" id="headerNav" aria-label="Primary navigation">
+                <a href="#overview" class="header-nav-link is-active" data-nav="overview">Overview</a>
+                <a href="#work" class="header-nav-link" data-nav="work">Work</a>
+                <a href="#foundations" class="header-nav-link" data-nav="foundations">Foundations</a>
+                <a href="#contact" class="header-nav-link" data-nav="contact">Contact</a>
+                <span class="header-nav-underline" id="headerNavUnderline" aria-hidden="true"></span>
+            </nav>
         </div>
 
         <div class="header-right">
-            <?php /* Tour button disabled for now as per user request:
-            <button type="button" class="header-icon-btn hud-toggle-btn" id="hudReopenBtn" aria-label="Portfolio tour and interface guide" title="Interface Tour (H)">
-                <?= render_icon('compass') ?>
+            <button type="button"
+                    class="cmd-trigger-btn"
+                    id="cmdPaletteTrigger"
+                    aria-label="Open quick jump and search menu"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-controls="commandPaletteBackdrop">
+                <?= render_icon('search', 'icon cmd-trigger-icon') ?>
+                <span class="cmd-trigger-label">Jump to...</span>
+                <kbd class="cmd-trigger-kbd" aria-hidden="true">Ctrl K</kbd>
             </button>
-            */ ?>
 
-            <a href="<?= htmlspecialchars($data['socials']['github']['url']) ?>" 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               class="header-icon-btn" 
-               aria-label="GitHub Profile" 
-               title="GitHub">
-                <?= render_icon('github') ?>
-            </a>
-
-            <button type="button" class="btn btn-secondary btn-sm header-resume-btn" id="openResumeModalBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="resumeModal">
-                <?= render_icon('download') ?>
+            <button type="button"
+                    class="btn btn-secondary btn-sm header-resume-btn"
+                    id="openResumeModalBtn"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-controls="resumeModal">
+                <?= render_icon('download', 'icon') ?>
                 <span>Resume</span>
             </button>
 
-            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark/light mode" title="Toggle theme">
-                <span class="icon-sun"><?= render_icon('sun') ?></span>
-                <span class="icon-moon"><?= render_icon('moon') ?></span>
+            <button type="button"
+                    class="icon-action-btn theme-toggle-btn"
+                    id="themeToggleBtn"
+                    aria-label="Toggle dark and light theme"
+                    title="Switch theme">
+                <span class="icon-sun" aria-hidden="true"><?= render_icon('sun', 'icon') ?></span>
+                <span class="icon-moon" aria-hidden="true"><?= render_icon('moon', 'icon') ?></span>
             </button>
 
-            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation drawer" aria-expanded="false" aria-controls="siteSidebar">
-                <?= render_icon('menu') ?>
+            <button type="button"
+                    class="icon-action-btn mobile-drawer-trigger"
+                    id="mobileMenuBtn"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                    aria-controls="mobileGlassDrawer">
+                <span class="hamburger-lines" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                </span>
             </button>
         </div>
     </div>
 </header>
 
-<div class="site-shell" id="siteShell">
+<!-- Frosted Liquid-Glass Mobile Navigation Drawer -->
+<div class="mobile-drawer-overlay" id="mobileDrawerOverlay" aria-hidden="true"></div>
+<aside class="mobile-glass-drawer" id="mobileGlassDrawer" aria-label="Mobile navigation menu" aria-hidden="true">
+    <div class="mobile-drawer-inner">
+        <div class="mobile-drawer-label">Navigate</div>
+        <nav class="mobile-drawer-nav" id="mobileDrawerNav">
+            <div class="mobile-drawer-pill" id="mobileDrawerPill" aria-hidden="true"></div>
+            <a href="#overview" class="mobile-drawer-link is-active" data-nav="overview">
+                <span class="drawer-num">01</span>
+                <span>Overview</span>
+            </a>
+            <a href="#work" class="mobile-drawer-link" data-nav="work">
+                <span class="drawer-num">02</span>
+                <span>Selected Work</span>
+            </a>
+            <a href="#foundations" class="mobile-drawer-link" data-nav="foundations">
+                <span class="drawer-num">03</span>
+                <span>Foundations &amp; Craft</span>
+            </a>
+            <a href="#contact" class="mobile-drawer-link" data-nav="contact">
+                <span class="drawer-num">04</span>
+                <span>Contact</span>
+            </a>
+        </nav>
+
+        <div class="mobile-drawer-divider"></div>
+
+        <div class="mobile-drawer-actions">
+            <button type="button" class="btn btn-primary btn-sm mobile-drawer-cta" id="drawerResumeBtn">
+                <?= render_icon('download', 'icon') ?>
+                <span>View Resume / CV</span>
+            </button>
+            <a href="<?= htmlspecialchars($data['socials']['github']['url']) ?>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-secondary btn-sm mobile-drawer-cta">
+                <?= render_icon('github', 'icon') ?>
+                <span>GitHub <?= htmlspecialchars($data['socials']['github']['handle']) ?></span>
+            </a>
+        </div>
+    </div>
+</aside>
