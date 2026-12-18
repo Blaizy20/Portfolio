@@ -211,6 +211,34 @@ return [
             'badge' => 'Featured Production'
         ],
         [
+            'id' => 'ricemill-ecommerce',
+            'title' => 'Jhosz Rice Mill: Interactive E-Commerce & AI Storefront',
+            'subtitle' => 'Full-stack rice mill storefront with 3D grain visuals, culinary kitchen tools, Butil AI assistant & 5-module admin dashboard',
+            'category' => 'E-Commerce & Full-Stack',
+            'tagline' => 'Interactive storefront for a Balagtas, Bulacan rice mill offering six local rice varieties in 25 kg & 50 kg sacks with live stock and transactional checkout.',
+            'context' => 'Built a full-stack vanilla PHP and JavaScript commerce platform combining immersive storytelling, sculpted 3D instanced rice grain visuals with GPU culling, an interactive kitchen ratio calculator, live cart & transactional checkout APIs, a 5-module admin operations dashboard, and Butil — an AI culinary assistant with inline product embeds, TTS playback, and automatic Groq model discovery fallback.',
+            'tags' => ['JavaScript', 'PHP', 'CSS3', 'REST API', 'AI Assistant', '3D Canvas'],
+            'what_broke' => 'Model deprecations and strict HTTP 1.1 header requirements broke live AI assistant responses in production, while dense 3D grain rendering strained mobile GPUs. Hardened provider headers with automatic /models discovery fallback and added GPU frustum culling with idle throttling.',
+            'takeaway' => 'Learned how to unify multimedia frontend polish, resilient multi-provider AI fallbacks, and clean transactional PHP e-commerce APIs without relying on bloated frameworks.',
+            'github_url' => 'https://github.com/Blaizy20/RiceMill-E-commerce',
+            'live_url' => 'https://github.com/Blaizy20/RiceMill-E-commerce',
+            'badge' => 'Full-Stack Commerce'
+        ],
+        [
+            'id' => 'blaizy-design-skill',
+            'title' => 'blaizy-design-skill: Anti-Slop Frontend Design System',
+            'subtitle' => 'Opinionated SKILL.md design engineering guide eliminating generic AI-generated templates across coding agents',
+            'category' => 'Design Systems & Tooling',
+            'tagline' => 'A 4-phase design direction workflow, 53-rule anti-slop replacement matrix, and motion specification built for AI coding agents.',
+            'context' => 'Authored an open-source SKILL.md design system compatible with Antigravity, Claude Code, Codex, and Cursor using progressive disclosure. Encodes a mandatory pre-code art direction brief, 53 concrete anti-pattern replacements, 5 layout archetypes, 6 hero compositions, curated surface palettes, FLIP motion choreography, and a pre-delivery craft audit.',
+            'tags' => ['Design Systems', 'SKILL.md', 'Motion Craft', 'UI/UX', 'Markdown'],
+            'what_broke' => 'Early iterations acted like a rigid house template and risked triggering unrequested full-site revamps inside existing repos. Refactored the skill with explicit existing-project surgical safety rules, diverse layout archetypes, and modular reference manuals loaded on demand.',
+            'takeaway' => 'Distilling visual taste into concrete, verifiable rules — easing curves, focal discipline, zero-shift tiles, and honest copy — consistently turns vague prompts into intentional UI.',
+            'github_url' => 'https://github.com/Blaizy20/blaizy-design-skill',
+            'live_url' => 'https://github.com/Blaizy20/blaizy-design-skill',
+            'badge' => 'Open-Source Skill'
+        ],
+        [
             'id' => 'citywatch',
             'title' => 'CityWatch: Community Incident Reporting & Analytics Platform',
             'subtitle' => 'Civic reporting system with interactive geospatial mapping and municipal analytics',

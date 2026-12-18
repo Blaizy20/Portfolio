@@ -33,6 +33,58 @@ function render_student_project_diagram(string $id): string {
             </svg>
 SVG;
 
+        case 'ricemill-ecommerce':
+            return <<<SVG
+            <svg class="project-diagram-svg" viewBox="0 0 540 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect class="diag-node" x="12" y="20" width="146" height="92" rx="10" stroke-width="1.25"/>
+                <text class="diag-title" x="85" y="47" text-anchor="middle">Storefront &amp; 3D</text>
+                <text class="diag-sub" x="85" y="68" text-anchor="middle">6 Rice Varieties</text>
+                <text class="diag-muted" x="85" y="92" text-anchor="middle">Kitchen &amp; Cart UI</text>
+
+                <line class="diagram-flow-line" x1="162" y1="66" x2="192" y2="66" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <polygon class="diag-arrow" points="190,62 197,66 190,70"/>
+
+                <rect class="diag-node diag-node--center" x="197" y="20" width="146" height="92" rx="10" stroke-width="1.5"/>
+                <text class="diag-title" x="270" y="47" text-anchor="middle">PHP Commerce API</text>
+                <text class="diag-sub" x="270" y="68" text-anchor="middle">Checkout &amp; Stock</text>
+                <text class="diag-muted" x="270" y="92" text-anchor="middle">Butil AI &amp; TTS</text>
+
+                <line class="diagram-flow-line" x1="347" y1="66" x2="377" y2="66" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <polygon class="diag-arrow" points="375,62 382,66 375,70"/>
+
+                <rect class="diag-node" x="382" y="20" width="146" height="92" rx="10" stroke-width="1.25"/>
+                <text class="diag-title" x="455" y="47" text-anchor="middle">5-Module Admin</text>
+                <text class="diag-sub" x="455" y="68" text-anchor="middle">Orders &amp; Media</text>
+                <text class="diag-muted" x="455" y="92" text-anchor="middle">Inventory Ledger</text>
+            </svg>
+SVG;
+
+        case 'blaizy-design-skill':
+            return <<<SVG
+            <svg class="project-diagram-svg" viewBox="0 0 540 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect class="diag-node" x="12" y="20" width="146" height="92" rx="10" stroke-width="1.25"/>
+                <text class="diag-title" x="85" y="47" text-anchor="middle">SKILL.md Entry</text>
+                <text class="diag-sub" x="85" y="68" text-anchor="middle">Art Direction Brief</text>
+                <text class="diag-muted" x="85" y="92" text-anchor="middle">Scope Guardrails</text>
+
+                <line class="diagram-flow-line" x1="162" y1="66" x2="192" y2="66" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <polygon class="diag-arrow" points="190,62 197,66 190,70"/>
+
+                <rect class="diag-node diag-node--center" x="197" y="20" width="146" height="92" rx="10" stroke-width="1.5"/>
+                <text class="diag-title" x="270" y="47" text-anchor="middle">Reference Specs</text>
+                <text class="diag-sub" x="270" y="68" text-anchor="middle">53 Anti-Patterns</text>
+                <text class="diag-muted" x="270" y="92" text-anchor="middle">Motion &amp; Recipes</text>
+
+                <line class="diagram-flow-line" x1="347" y1="66" x2="377" y2="66" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <polygon class="diag-arrow" points="375,62 382,66 375,70"/>
+
+                <rect class="diag-node" x="382" y="20" width="146" height="92" rx="10" stroke-width="1.25"/>
+                <text class="diag-title" x="455" y="47" text-anchor="middle">Craft Audit Gate</text>
+                <text class="diag-sub" x="455" y="68" text-anchor="middle">Zero-Slop Output</text>
+                <text class="diag-muted" x="455" y="92" text-anchor="middle">Cross-Agent CLI</text>
+            </svg>
+SVG;
+
         case 'citywatch':
             return <<<SVG
             <svg class="project-diagram-svg" viewBox="0 0 540 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -125,7 +177,7 @@ foreach ($data['projects'] as $idx => $project) {
 
     $liveUrl = $project['live_url'] ?? '';
     $hasDistinctLive = !empty($liveUrl) && $liveUrl !== ($project['github_url'] ?? '') && !str_starts_with($liveUrl, '#');
-    $isFeatured = in_array($project['id'], ['credencelend', 'citywatch'], true);
+    $isFeatured = in_array($project['id'], ['credencelend', 'ricemill-ecommerce', 'blaizy-design-skill', 'citywatch'], true);
 
     $projectsPayload[] = [
         'index' => sprintf('%02d', $idx + 1),
@@ -198,7 +250,7 @@ $coreCourses = [
             </div>
             <h2 class="section-title" id="workHeading">Systems shipped from schema to screen.</h2>
             <p class="section-subtitle">
-                Cooperative lending infrastructure, civic geospatial tools, and vanilla web craft. Filter by focus or open any project to read the full architecture breakdown and what broke along the way.
+                Cooperative lending infrastructure, interactive e-commerce, civic geospatial tools, and open-source design engineering systems. Filter by focus or open any project to read the full architecture breakdown and what broke along the way.
             </p>
         </div>
 
@@ -343,7 +395,7 @@ $coreCourses = [
         <div class="work-empty-state" id="workEmptyState" hidden>
             <div class="empty-state-icon" aria-hidden="true"><?= render_icon('search', 'icon') ?></div>
             <h3 class="empty-state-title">No matching projects</h3>
-            <p class="empty-state-desc">Try a broader keyword or clear the active filter to browse all four projects.</p>
+            <p class="empty-state-desc">Try a broader keyword or clear the active filter to browse all <?= count($projectsPayload) ?> projects.</p>
             <button type="button" class="btn btn-secondary btn-sm" id="emptyStateResetBtn">Show all projects</button>
         </div>
 

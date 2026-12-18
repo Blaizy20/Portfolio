@@ -1998,7 +1998,16 @@ p {
     grid-column: span 3;
 }
 
-.projects-ledger-grid[data-visible-count="3"][data-has-lead="true"] .project-tile:not(.project-tile--lead) {
+.projects-ledger-grid[data-visible-count="3"][data-has-lead="true"] .project-tile:not(.project-tile--lead),
+.projects-ledger-grid[data-visible-count="5"][data-has-lead="true"] .project-tile:not(.project-tile--lead),
+.projects-ledger-grid[data-visible-count="4"][data-has-lead="false"] .project-tile {
+    grid-column: span 3;
+}
+
+.projects-ledger-grid[data-visible-count="6"][data-has-lead="true"] .project-tile:nth-child(5),
+.projects-ledger-grid[data-visible-count="6"][data-has-lead="true"] .project-tile:nth-child(6),
+.projects-ledger-grid[data-visible-count="5"][data-has-lead="false"] .project-tile:nth-child(4),
+.projects-ledger-grid[data-visible-count="5"][data-has-lead="false"] .project-tile:nth-child(5) {
     grid-column: span 3;
 }
 
