@@ -41,19 +41,27 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   1. Theme Switcher
+   1. Theme Switcher (<meta name="color-scheme"> + data-theme + cross-tab sync)
    ========================================================================== */
 function initTheme() {
     const themeBtn = document.getElementById('themeToggleBtn');
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
 
-    function setTheme(theme, animate = false) {
+    function applyThemeState(theme, animate = false) {
+        const nextScheme = theme === 'light' ? 'light' : 'dark';
         if (animate && !isReducedMotion()) {
             document.documentElement.classList.add('theme-transitioning');
-            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-theme', nextScheme);
+            if (colorSchemeMeta) colorSchemeMeta.content = nextScheme;
             setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 380);
         } else {
-            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-theme', nextScheme);
+            if (colorSchemeMeta) colorSchemeMeta.content = nextScheme;
         }
+    }
+
+    function setTheme(theme, animate = false) {
+        applyThemeState(theme, animate);
         try {
             localStorage.setItem('portfolio-theme', theme);
         } catch (_) {}
@@ -64,16 +72,27 @@ function initTheme() {
         setTheme(current === 'light' ? 'dark' : 'light', true);
     }
 
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'portfolio-theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+            applyThemeState(e.newValue, false);
+        }
+    });
+
     window.togglePortfolioTheme = toggleTheme;
     if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 }
 
 /* ==========================================================================
-   2. Scroll-Linked Reading Progress Hairline
+   2. Scroll-Linked Reading Progress Hairline (CSS Scroll-Driven Native + JS Fallback)
    ========================================================================== */
 function initReadingProgress() {
     const fill = document.getElementById('readingProgressFill');
     if (!fill) return;
+
+    // Native compositor-thread CSS scroll-driven animation handles progress when supported
+    if (window.CSS?.supports?.('animation-timeline', 'scroll()') && !isReducedMotion()) {
+        return;
+    }
 
     let ticking = false;
     function update() {
@@ -570,11 +589,10 @@ function initWorkFiltersAndFlip() {
         slotMask.querySelectorAll('.slot-exit-up, .slot-exit-down').forEach(node => node.remove());
 
         if (isReducedMotion() || !currentEl) {
-            slotMask.innerHTML = '';
             const span = document.createElement('span');
             span.className = 'dropdown-slot-val is-current';
             span.textContent = nextLabel;
-            slotMask.appendChild(span);
+            slotMask.replaceChildren(span);
             return;
         }
 
@@ -610,11 +628,10 @@ function initWorkFiltersAndFlip() {
         grid.setAttribute('data-has-lead', hasLead ? 'true' : 'false');
 
         if (isReducedMotion()) {
-            grid.innerHTML = '';
             matchingCards.forEach(card => {
                 card.classList.remove('is-exiting-flip', 'is-entering-flip');
-                grid.appendChild(card);
             });
+            grid.replaceChildren(...matchingCards);
             visibleIds = nextIds;
             if (emptyState) emptyState.hidden = matchingCards.length > 0;
             return;
@@ -654,7 +671,7 @@ function initWorkFiltersAndFlip() {
         });
 
         // Step 3: RECONCILE — Mount surviving + entering cards in clean order
-        grid.innerHTML = '';
+        grid.replaceChildren();
         matchingCards.forEach((card, idx) => {
             card.classList.remove('is-exiting-flip', 'is-entering-flip');
             card.style.transition = '';
@@ -915,7 +932,6 @@ function initCaseStudyReader() {
         currentProjectIndex = idx;
 
         if (metaRow) {
-            metaRow.innerHTML = '';
             const numSpan = document.createElement('span');
             numSpan.className = 'tile-index';
             numSpan.textContent = project.index;
@@ -931,7 +947,7 @@ function initCaseStudyReader() {
             badgeSpan.className = 'tile-badge';
             badgeSpan.textContent = project.badge;
 
-            metaRow.append(numSpan, sep, catSpan, badgeSpan);
+            metaRow.replaceChildren(numSpan, sep, catSpan, badgeSpan);
         }
 
         heroTitle.textContent = project.title;
@@ -942,24 +958,24 @@ function initCaseStudyReader() {
         if (takeawayEl) takeawayEl.textContent = project.takeaway;
 
         if (tagsRow) {
-            tagsRow.innerHTML = '';
-            project.tags.forEach(tag => {
+            const tagNodes = project.tags.map(tag => {
                 const span = document.createElement('span');
                 span.className = 'tile-tag';
                 span.textContent = tag;
-                tagsRow.appendChild(span);
+                return span;
             });
+            tagsRow.replaceChildren(...tagNodes);
         }
 
         if (topActions) {
-            topActions.innerHTML = '';
+            const actionNodes = [];
             const ghLink = document.createElement('a');
             ghLink.href = project.github_url;
             ghLink.target = '_blank';
             ghLink.rel = 'noopener noreferrer';
             ghLink.className = 'btn btn-secondary btn-sm';
             ghLink.innerHTML = '<span>Code</span><svg class="icon icon-diag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>';
-            topActions.appendChild(ghLink);
+            actionNodes.push(ghLink);
 
             if (project.live_url) {
                 const liveLink = document.createElement('a');
@@ -968,8 +984,9 @@ function initCaseStudyReader() {
                 liveLink.rel = 'noopener noreferrer';
                 liveLink.className = 'btn btn-primary btn-sm';
                 liveLink.innerHTML = '<span>Live Demo</span><svg class="icon icon-diag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>';
-                topActions.appendChild(liveLink);
+                actionNodes.push(liveLink);
             }
+            topActions.replaceChildren(...actionNodes);
         }
 
         const prevIdx = (idx - 1 + projects.length) % projects.length;
@@ -1222,13 +1239,13 @@ function initCurriculumStepper() {
             if (descEl) descEl.textContent = course.desc;
             if (lessonEl) lessonEl.textContent = course.lesson;
             if (skillsEl) {
-                skillsEl.innerHTML = '';
-                course.skills.forEach(sk => {
+                const skillNodes = course.skills.map(sk => {
                     const span = document.createElement('span');
                     span.className = 'tile-tag';
                     span.textContent = sk;
-                    skillsEl.appendChild(span);
+                    return span;
                 });
+                skillsEl.replaceChildren(...skillNodes);
             }
         };
 
@@ -1595,37 +1612,64 @@ function initCommandPalette() {
 }
 
 /* ==========================================================================
-   12. Accessible Resume Modal (Focus Trap + Trigger Restore)
+   12. Native Top-Layer Resume <dialog> (Light-Dismiss + Exit Transition Fallback)
    ========================================================================== */
 function initResumeModal() {
     const modal = document.getElementById('resumeModal');
-    const dialog = modal ? modal.querySelector('.resume-modal-dialog') : null;
     const openBtns = document.querySelectorAll('#openResumeModalBtn, #introResumeBtn');
     const closeBtn = document.getElementById('closeResumeModalBtn');
     const closeFooterBtn = document.getElementById('closeResumeModalFooterBtn');
 
-    if (!modal) return;
+    if (!modal || typeof modal.showModal !== 'function') return;
 
     let lastFocusedTrigger = null;
-    const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    let supportsDisplayTransition;
+
+    function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+            return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+        return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+    }
 
     function openModal(triggerEl) {
+        if (modal.open) return;
         lastFocusedTrigger = triggerEl instanceof HTMLElement ? triggerEl : document.activeElement;
-        modal.classList.add('modal-open');
-        modal.setAttribute('aria-hidden', 'false');
+        modal.removeAttribute('data-closing');
+        modal.showModal();
         openBtns.forEach(btn => btn.setAttribute('aria-expanded', 'true'));
-        document.body.classList.add('modal-locked');
         closeBtn?.focus();
     }
 
-    function closeModal() {
-        modal.classList.remove('modal-open');
-        modal.setAttribute('aria-hidden', 'true');
-        openBtns.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
-        document.body.classList.remove('modal-locked');
-        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
-            lastFocusedTrigger.focus();
+    async function closeModal() {
+        if (!modal.open) return;
+
+        if (!supportsTopLayerExit() && !isReducedMotion()) {
+            modal.setAttribute('data-closing', '');
+            const animations = modal.getAnimations({ subtree: true });
+            if (animations.length > 0) {
+                await Promise.race([
+                    Promise.allSettled(animations.map(a => a.finished)),
+                    new Promise(r => setTimeout(r, 600)),
+                ]);
+            }
+            if (!modal.hasAttribute('data-closing')) return;
+            modal.removeAttribute('data-closing');
         }
+
+        modal.close();
     }
 
     window.openResumeModal = openModal;
@@ -1634,32 +1678,34 @@ function initResumeModal() {
     closeBtn?.addEventListener('click', closeModal);
     closeFooterBtn?.addEventListener('click', closeModal);
 
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
+    // Route native close requests (Esc / closedby light-dismiss) through animated exit helper
+    modal.addEventListener('cancel', (event) => {
+        if (!supportsTopLayerExit() && !isReducedMotion()) {
+            event.preventDefault();
+            closeModal();
+        }
     });
 
-    document.addEventListener('keydown', (e) => {
-        if (!modal.classList.contains('modal-open')) return;
+    // Mandatory Safari fallback for declarative closedby="any" light-dismiss
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        modal.addEventListener('click', (event) => {
+            if (event.target !== modal) return;
+            const rect = modal.getBoundingClientRect();
+            const isInside = (
+                rect.top <= event.clientY &&
+                event.clientY <= rect.top + rect.height &&
+                rect.left <= event.clientX &&
+                event.clientX <= rect.left + rect.width
+            );
+            if (!isInside) closeModal();
+        });
+    }
 
-        if (e.key === 'Escape') {
-            e.preventDefault();
-            closeModal();
-            return;
-        }
-
-        if (e.key === 'Tab' && dialog) {
-            const focusables = Array.from(dialog.querySelectorAll(FOCUSABLE)).filter(el => el.offsetParent !== null);
-            if (!focusables.length) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
+    modal.addEventListener('close', () => {
+        modal.removeAttribute('data-closing');
+        openBtns.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+            lastFocusedTrigger.focus();
         }
     });
 }
@@ -1770,11 +1816,44 @@ function initContactFormFlow() {
     const messageInput = document.getElementById('contactMessage');
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const supportsUserInvalid = window.CSS?.supports?.('selector(:user-invalid)') ?? false;
+    const dirtyState = new WeakMap();
+    const announced = new WeakSet();
 
-    function setFieldError(inputEl, message) {
+    // Single polite live region for accessible post-interaction error announcements
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'visually-hidden';
+    document.body.append(announcer);
+    let announceTimer = null;
+    let announcedField = null;
+
+    function linkError(inputEl, shown) {
+        const errorId = inputEl?.dataset?.error;
+        if (!errorId) return;
+        const ids = (inputEl.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) inputEl.setAttribute('aria-describedby', ids.join(' '));
+        else inputEl.removeAttribute('aria-describedby');
+    }
+
+    function announceFieldError(inputEl) {
+        const errorId = inputEl?.dataset?.error;
+        const errorEl = errorId ? document.getElementById(errorId) : null;
+        if (!errorEl) return;
+        const label = inputEl.labels?.[0] ? `${inputEl.labels[0].textContent.replace('*', '').trim()}: ` : '';
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announcedField = inputEl;
+        announceTimer = setTimeout(() => {
+            announcer.textContent = label + errorEl.textContent.trim();
+        }, 450);
+    }
+
+    function setFieldError(inputEl, message, announce = false) {
         if (!inputEl) return;
         const group = inputEl.closest('.form-group');
-        const errorId = inputEl.getAttribute('aria-describedby');
+        const errorId = inputEl.dataset?.error;
         const errorEl = errorId ? document.getElementById(errorId) : null;
 
         if (message) {
@@ -1784,17 +1863,64 @@ function initContactFormFlow() {
                 void group.offsetWidth;
                 group.classList.add('is-shaking');
             }
+            if (!supportsUserInvalid) {
+                inputEl.classList.add('user-invalid-fallback');
+                inputEl.classList.remove('user-valid-fallback');
+            }
             inputEl.setAttribute('aria-invalid', 'true');
+            linkError(inputEl, true);
             if (errorEl) errorEl.textContent = message;
+            if (announce && !announced.has(inputEl)) {
+                announceFieldError(inputEl);
+                announced.add(inputEl);
+            }
         } else {
             if (group) group.classList.remove('has-error', 'is-shaking');
-            inputEl.removeAttribute('aria-invalid');
-            if (errorEl) errorEl.textContent = '';
+            if (!supportsUserInvalid) {
+                inputEl.classList.remove('user-invalid-fallback');
+                if (inputEl.value.trim()) inputEl.classList.add('user-valid-fallback');
+            }
+            inputEl.setAttribute('aria-invalid', 'false');
+            linkError(inputEl, false);
+            announced.delete(inputEl);
+            if (announcedField === inputEl) {
+                clearTimeout(announceTimer);
+                announcer.textContent = '';
+            }
         }
     }
 
+    function validateSingleField(inputEl, announce = false) {
+        if (!inputEl) return true;
+        const val = inputEl.value.trim();
+        if (inputEl === nameInput && !val) {
+            setFieldError(inputEl, 'Please enter your name.', announce);
+            return false;
+        }
+        if (inputEl === emailInput && (!val || !EMAIL_REGEX.test(val))) {
+            setFieldError(inputEl, 'Please enter a valid email address (e.g. name@company.com).', announce);
+            return false;
+        }
+        if (inputEl === messageInput && !val) {
+            setFieldError(inputEl, 'Please write a brief message before sending.', announce);
+            return false;
+        }
+        setFieldError(inputEl, '');
+        return true;
+    }
+
     [nameInput, emailInput, messageInput].forEach(el => {
-        el?.addEventListener('input', () => setFieldError(el, ''));
+        if (!el) return;
+        el.addEventListener('blur', () => {
+            const state = dirtyState.get(el) || { touched: false };
+            if (state.touched) validateSingleField(el, true);
+        });
+        el.addEventListener('input', () => {
+            dirtyState.set(el, { touched: true });
+            if (el.getAttribute('aria-invalid') === 'true' || el.closest('.form-group')?.classList.contains('has-error')) {
+                validateSingleField(el, false);
+            }
+        });
     });
 
     function showConfirmTwoBeat(senderName, senderEmail, senderSubject) {
@@ -1830,7 +1956,13 @@ function initContactFormFlow() {
 
     function restoreFormTwoBeat() {
         form.reset();
-        [nameInput, emailInput, messageInput].forEach(el => setFieldError(el, ''));
+        [nameInput, emailInput, messageInput].forEach(el => {
+            if (el) {
+                dirtyState.delete(el);
+                el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+            }
+            setFieldError(el, '');
+        });
         submitBtn.disabled = false;
         submitBtn.classList.remove('is-loading', 'is-done');
         if (submitLabel) submitLabel.textContent = 'Send Note';
@@ -1869,25 +2001,16 @@ function initContactFormFlow() {
 
         let firstInvalid = null;
 
-        if (!nameVal) {
-            setFieldError(nameInput, 'Enter your name');
+        if (!validateSingleField(nameInput, false)) {
             firstInvalid = firstInvalid || nameInput;
-        } else {
-            setFieldError(nameInput, '');
         }
 
-        if (!emailVal || !EMAIL_REGEX.test(emailVal)) {
-            setFieldError(emailInput, 'Enter a valid email address');
+        if (!validateSingleField(emailInput, false)) {
             firstInvalid = firstInvalid || emailInput;
-        } else {
-            setFieldError(emailInput, '');
         }
 
-        if (!messageVal) {
-            setFieldError(messageInput, 'Write a brief message before sending');
+        if (!validateSingleField(messageInput, false)) {
             firstInvalid = firstInvalid || messageInput;
-        } else {
-            setFieldError(messageInput, '');
         }
 
         if (firstInvalid) {

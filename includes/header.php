@@ -15,7 +15,18 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f3f6">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d11">
-    <meta name="color-scheme" content="dark light">
+    <meta name="color-scheme" content="dark">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('portfolio-theme');
+                var scheme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+                var meta = document.querySelector('meta[name="color-scheme"]');
+                if (meta) meta.content = scheme;
+                document.documentElement.setAttribute('data-theme', scheme);
+            } catch (_) {}
+        })();
+    </script>
     <title><?= htmlspecialchars($data['site']['title']) ?></title>
     <meta name="description" content="<?= htmlspecialchars($data['site']['meta_description']) ?>">
     <meta name="author" content="<?= htmlspecialchars($data['site']['author']) ?>">
@@ -29,17 +40,6 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <script>
-        (function () {
-            try {
-                var saved = localStorage.getItem('portfolio-theme');
-                if (saved === 'light' || saved === 'dark') {
-                    document.documentElement.setAttribute('data-theme', saved);
-                }
-            } catch (_) {}
-        })();
-    </script>
 
     <link rel="stylesheet" href="assets/css/style.css?v=<?= $cssVersion ?>">
 </head>

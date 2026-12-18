@@ -138,9 +138,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['student_conta
                                            required
                                            autocomplete="name"
                                            placeholder="Juan Dela Cruz"
-                                           aria-describedby="contactNameError"
+                                           aria-invalid="false"
+                                           data-error="contactNameError"
                                            value="<?= htmlspecialchars($_POST['name'] ?? '') ?>">
-                                    <span class="field-error-msg" id="contactNameError" role="alert" aria-live="polite"></span>
+                                    <span class="field-error-msg" id="contactNameError">Please enter your name.</span>
                                 </div>
 
                                 <div class="form-group" data-field="email">
@@ -152,9 +153,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['student_conta
                                            required
                                            autocomplete="email"
                                            placeholder="name@company.com"
-                                           aria-describedby="contactEmailError"
+                                           aria-invalid="false"
+                                           data-error="contactEmailError"
                                            value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
-                                    <span class="field-error-msg" id="contactEmailError" role="alert" aria-live="polite"></span>
+                                    <span class="field-error-msg" id="contactEmailError">Please enter a valid email address (e.g. name@company.com).</span>
                                 </div>
                             </div>
 
@@ -164,6 +166,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['student_conta
                                        id="contactSubject"
                                        name="subject"
                                        class="form-control"
+                                       aria-invalid="false"
                                        placeholder="Frontend OJT / Practicum or Project Collaboration"
                                        value="<?= htmlspecialchars($_POST['subject'] ?? '') ?>">
                             </div>
@@ -176,8 +179,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['student_conta
                                           rows="4"
                                           required
                                           placeholder="Hi John, I saw CredenceLend and would like to connect about an internship role."
-                                          aria-describedby="contactMessageError"><?= htmlspecialchars($_POST['message'] ?? '') ?></textarea>
-                                <span class="field-error-msg" id="contactMessageError" role="alert" aria-live="polite"></span>
+                                          aria-invalid="false"
+                                          data-error="contactMessageError"><?= htmlspecialchars($_POST['message'] ?? '') ?></textarea>
+                                <span class="field-error-msg" id="contactMessageError">Please write a brief message before sending.</span>
                             </div>
 
                             <div class="form-submit-row">

@@ -1,11 +1,12 @@
 <?php
 /**
  * Resume Quick-View Modal Template
- * Accessible dialog (bottom sheet on mobile) with keyboard focus trap and print support.
+ * Native top-layer <dialog> with declarative light-dismiss (closedby="any"),
+ * pure-CSS overscroll containment, @starting-style transitions, and print support.
  */
 ?>
-<div class="resume-modal-backdrop" id="resumeModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="resumeModalTitle">
-    <div class="resume-modal-dialog">
+<dialog class="resume-modal-dialog" id="resumeModal" closedby="any" aria-labelledby="resumeModalTitle">
+    <div class="resume-modal-shell">
         <div class="resume-modal-header">
             <div>
                 <span class="resume-modal-subtitle"><?= htmlspecialchars($data['site']['role']) ?></span>
@@ -78,4 +79,4 @@
             </button>
         </div>
     </div>
-</div>
+</dialog>
