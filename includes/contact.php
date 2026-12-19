@@ -178,7 +178,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['student_conta
                                           class="form-control form-textarea"
                                           rows="4"
                                           required
-                                          placeholder="Hi John, I saw CredenceLend and would like to connect about an internship role."
+                                          placeholder="Hi John, I saw your frontend design skill (blaizy-design-skill) and would like to connect about an internship role."
                                           aria-invalid="false"
                                           data-error="contactMessageError"><?= htmlspecialchars($_POST['message'] ?? '') ?></textarea>
                                 <span class="field-error-msg" id="contactMessageError">Please write a brief message before sending.</span>
