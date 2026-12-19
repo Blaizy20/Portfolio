@@ -913,6 +913,7 @@ function initWorkFiltersAndFlip() {
     if (!grid) return;
 
     const allCards = Array.from(grid.querySelectorAll('.project-tile'));
+    const cardOriginalIndex = new Map(allCards.map((card, i) => [card, i]));
     const options = ddMenu ? Array.from(ddMenu.querySelectorAll('.dropdown-option')) : [];
 
     let selectedCategory = 'all';
@@ -920,6 +921,22 @@ function initWorkFiltersAndFlip() {
     let featuredOnly = false;
     let query = '';
     let visibleIds = new Set(allCards.map(c => c.getAttribute('data-project-id')));
+    let visibleOrderKey = allCards.map(c => c.getAttribute('data-project-id')).join('|');
+    let minHeightTimer = null;
+    const cardCleanupTimers = new WeakMap();
+
+    function scoreProjectCard(card, normQuery) {
+        if (!normQuery) return 1;
+        const title = (card.querySelector('.project-tile-title')?.textContent || '').trim().toLowerCase();
+        const cat = (card.getAttribute('data-category') || '').toLowerCase();
+        const hay = card.getAttribute('data-search') || '';
+        if (title.startsWith(normQuery)) return 4;
+        if (title.split(/[\s\-:/]+/).some(word => word.startsWith(normQuery))) return 3;
+        if (title.includes(normQuery)) return 2;
+        if (cat.includes(normQuery)) return 1.5;
+        if (hay.includes(normQuery)) return 1;
+        return 0;
+    }
 
     function setDropdownOpen(open) {
         if (!dropdown || !ddTrigger || !ddMenu) return;
@@ -960,15 +977,28 @@ function initWorkFiltersAndFlip() {
         if (resetBtn) resetBtn.hidden = !isFiltered;
         if (clearBtn) clearBtn.hidden = normQuery.length === 0;
 
-        const matchingCards = allCards.filter(card => {
+        const scoredMatches = [];
+        allCards.forEach(card => {
             const cat = card.getAttribute('data-category') || '';
             const feat = card.getAttribute('data-featured') === 'true';
-            const hay = card.getAttribute('data-search') || '';
             const matchCat = selectedCategory === 'all' || cat === selectedCategory;
             const matchFeat = !featuredOnly || feat;
-            const matchSearch = !normQuery || hay.includes(normQuery);
-            return matchCat && matchFeat && matchSearch;
+            const score = scoreProjectCard(card, normQuery);
+            if (matchCat && matchFeat && score > 0) {
+                scoredMatches.push({ card, score, idx: cardOriginalIndex.get(card) ?? 0 });
+            }
         });
+
+        if (normQuery) {
+            scoredMatches.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+        }
+
+        const matchingCards = scoredMatches.map(entry => entry.card);
+        const nextOrderKey = matchingCards.map(c => c.getAttribute('data-project-id')).join('|');
+        if (nextOrderKey === visibleOrderKey) {
+            if (emptyState) emptyState.hidden = matchingCards.length > 0;
+            return;
+        }
 
         const nextIds = new Set(matchingCards.map(c => c.getAttribute('data-project-id')));
         const hasLead = matchingCards.some(c => c.classList.contains('project-tile--lead'));
@@ -978,12 +1008,17 @@ function initWorkFiltersAndFlip() {
         if (isReducedMotion()) {
             matchingCards.forEach(card => {
                 card.classList.remove('is-exiting-flip', 'is-entering-flip');
+                card.style.animationDelay = '';
             });
             grid.replaceChildren(...matchingCards);
             visibleIds = nextIds;
+            visibleOrderKey = nextOrderKey;
             if (emptyState) emptyState.hidden = matchingCards.length > 0;
             return;
         }
+
+        // Clear any leftover exit ghosts from rapid typing before snapshotting
+        grid.querySelectorAll('.project-tile[aria-hidden="true"]').forEach(ghost => ghost.remove());
 
         // Step 1: FIRST — Snapshot positions of currently rendered cards & lock minHeight
         const gridRect = grid.getBoundingClientRect();
@@ -994,6 +1029,7 @@ function initWorkFiltersAndFlip() {
             }
         });
 
+        if (minHeightTimer) clearTimeout(minHeightTimer);
         grid.style.minHeight = `${gridRect.height}px`;
 
         // Step 2: EXIT — Detach excluded cards at exact coordinates and animate downward
@@ -1018,10 +1054,13 @@ function initWorkFiltersAndFlip() {
             }
         });
 
-        // Step 3: RECONCILE — Mount surviving + entering cards in clean order
+        // Step 3: RECONCILE — Mount surviving + entering cards in clean relevance order
         grid.replaceChildren();
         matchingCards.forEach((card, idx) => {
+            const prevTimer = cardCleanupTimers.get(card);
+            if (prevTimer) clearTimeout(prevTimer);
             card.classList.remove('is-exiting-flip', 'is-entering-flip');
+            card.style.animationDelay = '';
             card.style.transition = '';
             card.style.transform = '';
             grid.appendChild(card);
@@ -1053,17 +1092,20 @@ function initWorkFiltersAndFlip() {
             void card.offsetHeight;
             card.style.transition = 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)';
             card.style.transform = 'translate3d(0, 0, 0)';
-            setTimeout(() => {
+            const cleanup = setTimeout(() => {
                 card.style.transition = '';
                 card.style.transform = '';
             }, 540);
+            cardCleanupTimers.set(card, cleanup);
         });
 
         visibleIds = nextIds;
+        visibleOrderKey = nextOrderKey;
         if (emptyState) emptyState.hidden = matchingCards.length > 0;
 
-        setTimeout(() => {
+        minHeightTimer = setTimeout(() => {
             grid.style.minHeight = '';
+            minHeightTimer = null;
         }, 560);
     }
 
@@ -1788,41 +1830,245 @@ function initCommandPalette() {
 
     const groups = Array.from(resultsList.querySelectorAll('.cmd-group'));
     const items = Array.from(resultsList.querySelectorAll('.cmd-item'));
+    const itemMeta = new Map();
+    groups.forEach((group, gIdx) => {
+        const list = group.querySelector('.cmd-group-items');
+        const groupItems = Array.from(group.querySelectorAll('.cmd-item'));
+        groupItems.forEach((item, iIdx) => {
+            itemMeta.set(item, {
+                group,
+                container: list,
+                originalIndex: iIdx,
+                key: `${gIdx}:${iIdx}`
+            });
+        });
+    });
+
     let activeTrigger = null;
     let highlightedIdx = 0;
+    let lastOrderKey = items.map(it => itemMeta.get(it)?.key || '').join('|');
+    let prevVisibleSet = new Set(items);
+    let heightMorphTimer = null;
+    const flipCleanupTimers = new WeakMap();
 
     function getVisibleItems() {
-        return items.filter(it => !it.hidden);
+        return Array.from(resultsList.querySelectorAll('.cmd-item:not(.cmd-item-exit-ghost)')).filter(it => !it.hidden);
     }
 
-    function updateHighlight(idx) {
+    function updateHighlight(idx, scroll = true) {
         const visible = getVisibleItems();
         items.forEach(it => it.classList.remove('is-highlighted'));
         if (!visible.length) return;
         highlightedIdx = (idx + visible.length) % visible.length;
         visible[highlightedIdx].classList.add('is-highlighted');
-        visible[highlightedIdx].scrollIntoView({ block: 'nearest' });
+        if (scroll) visible[highlightedIdx].scrollIntoView({ block: 'nearest' });
     }
 
-    function filterCommands() {
+    function scoreCommandItem(item, q) {
+        if (!q) return 1;
+        const title = (item.querySelector('.cmd-item-title')?.textContent || '').trim().toLowerCase();
+        const hint = (item.querySelector('.cmd-item-hint')?.textContent || '').trim().toLowerCase();
+        const kw = (item.getAttribute('data-cmd-keywords') || '').toLowerCase();
+        if (title.startsWith(q)) return 4;
+        if (title.split(/[\s\-:/]+/).some(word => word.startsWith(q))) return 3;
+        if (title.includes(q)) return 2;
+        if (hint.includes(q)) return 1.5;
+        if (kw.includes(q)) return 1;
+        return 0;
+    }
+
+    function clearCmdExitGhosts() {
+        resultsList.querySelectorAll('.cmd-item-exit-ghost').forEach(g => g.remove());
+    }
+
+    function clearInlineFlip(el) {
+        const prev = flipCleanupTimers.get(el);
+        if (prev) clearTimeout(prev);
+        el.style.transition = '';
+        el.style.transform = '';
+    }
+
+    function filterCommands({ animate = true } = {}) {
         const q = input.value.trim().toLowerCase();
-        let count = 0;
-        items.forEach(item => {
-            const text = (item.textContent || '').toLowerCase();
-            const kw = item.getAttribute('data-cmd-keywords') || '';
-            const match = !q || text.includes(q) || kw.includes(q);
-            item.hidden = !match;
-            if (match) count++;
-        });
+        const shouldAnimate = animate && !isReducedMotion() && backdrop.classList.contains('is-open');
+
+        // Score & sort matching items within each group by relevance (restores original order when cleared)
+        const nextGroupPlans = [];
+        const nextVisibleList = [];
         groups.forEach(group => {
-            const groupItems = Array.from(group.querySelectorAll('.cmd-item'));
-            const visibleInGroup = groupItems.filter(it => !it.hidden).length;
-            group.hidden = visibleInGroup === 0;
-            const countEl = group.querySelector('.cmd-group-count');
-            if (countEl) countEl.textContent = String(visibleInGroup);
+            const container = group.querySelector('.cmd-group-items');
+            const groupItems = items.filter(it => itemMeta.get(it)?.group === group);
+            const matched = [];
+            const excluded = [];
+
+            groupItems.forEach(item => {
+                const score = scoreCommandItem(item, q);
+                const orig = itemMeta.get(item)?.originalIndex ?? 0;
+                if (score > 0) matched.push({ item, score, orig });
+                else excluded.push({ item, orig });
+            });
+
+            if (q) {
+                matched.sort((a, b) => (b.score - a.score) || (a.orig - b.orig));
+            } else {
+                matched.sort((a, b) => a.orig - b.orig);
+            }
+            excluded.sort((a, b) => a.orig - b.orig);
+
+            matched.forEach(m => nextVisibleList.push(m.item));
+            nextGroupPlans.push({ group, container, matched, excluded });
         });
-        if (emptyEl) emptyEl.hidden = count > 0;
-        updateHighlight(0);
+
+        const nextOrderKey = nextVisibleList.map(it => itemMeta.get(it)?.key || '').join('|');
+        const nextVisibleSet = new Set(nextVisibleList);
+
+        if (shouldAnimate && nextOrderKey === lastOrderKey) {
+            if (emptyEl) emptyEl.hidden = nextVisibleList.length > 0;
+            return;
+        }
+
+        // Step 1: FIRST — Snapshot current list height + positions of visible items & group headers
+        clearCmdExitGhosts();
+        const startHeight = shouldAnimate ? resultsList.getBoundingClientRect().height : 0;
+        const listRect = shouldAnimate ? resultsList.getBoundingClientRect() : null;
+        const prevRects = new Map();
+        const exitGhosts = [];
+
+        if (shouldAnimate && listRect) {
+            groups.forEach(group => {
+                if (group.hidden) return;
+                const headerEl = group.querySelector('.cmd-group-header');
+                if (headerEl) {
+                    clearInlineFlip(headerEl);
+                    prevRects.set(headerEl, headerEl.getBoundingClientRect());
+                }
+            });
+
+            items.forEach(item => {
+                if (item.hidden) return;
+                clearInlineFlip(item);
+                const rect = item.getBoundingClientRect();
+                prevRects.set(item, rect);
+
+                // Spawn subtle floating exit ghost only for departing rows currently inside the viewport
+                if (!nextVisibleSet.has(item) && rect.bottom > listRect.top && rect.top < listRect.bottom) {
+                    const ghost = item.cloneNode(true);
+                    ghost.removeAttribute('id');
+                    ghost.setAttribute('aria-hidden', 'true');
+                    ghost.setAttribute('tabindex', '-1');
+                    ghost.classList.remove('is-highlighted', 'is-cmd-entering');
+                    ghost.classList.add('cmd-item-exit-ghost');
+                    ghost.style.left = `${rect.left - listRect.left}px`;
+                    ghost.style.top = `${rect.top - listRect.top + resultsList.scrollTop}px`;
+                    ghost.style.width = `${rect.width}px`;
+                    ghost.style.height = `${rect.height}px`;
+                    exitGhosts.push(ghost);
+                }
+            });
+        }
+
+        // Step 2: RECONCILE — Re-append sorted items and update group visibility & counts
+        let enterIndex = 0;
+        nextGroupPlans.forEach(({ group, container, matched, excluded }) => {
+            if (container) {
+                matched.forEach(({ item }) => {
+                    item.hidden = false;
+                    item.classList.remove('is-cmd-entering');
+                    item.style.animationDelay = '';
+                    container.appendChild(item);
+
+                    if (shouldAnimate && !prevVisibleSet.has(item)) {
+                        item.style.animationDelay = `${Math.min(enterIndex * 24, 120)}ms`;
+                        item.classList.add('is-cmd-entering');
+                        enterIndex++;
+                        const cleanup = setTimeout(() => {
+                            item.classList.remove('is-cmd-entering');
+                            item.style.animationDelay = '';
+                        }, 390);
+                        flipCleanupTimers.set(item, cleanup);
+                    }
+                });
+                excluded.forEach(({ item }) => {
+                    item.hidden = true;
+                    item.classList.remove('is-cmd-entering');
+                    item.style.animationDelay = '';
+                    container.appendChild(item);
+                });
+            }
+
+            group.hidden = matched.length === 0;
+            const countEl = group.querySelector('.cmd-group-count');
+            if (countEl) countEl.textContent = String(matched.length);
+        });
+
+        if (emptyEl) emptyEl.hidden = nextVisibleList.length > 0;
+
+        // Step 3: PLAY — Smooth container height morph + FLIP glide on surviving rows/headers + exit ghosts
+        if (shouldAnimate) {
+            if (heightMorphTimer) clearTimeout(heightMorphTimer);
+            resultsList.style.transition = 'none';
+            resultsList.style.height = 'auto';
+            const endHeight = resultsList.getBoundingClientRect().height;
+
+            if (Math.abs(endHeight - startHeight) > 1) {
+                resultsList.style.height = `${startHeight}px`;
+                void resultsList.offsetHeight;
+                resultsList.style.transition = 'height 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+                resultsList.style.height = `${endHeight}px`;
+                heightMorphTimer = setTimeout(() => {
+                    resultsList.style.height = '';
+                    resultsList.style.transition = '';
+                    heightMorphTimer = null;
+                }, 280);
+            } else {
+                resultsList.style.height = '';
+                resultsList.style.transition = '';
+            }
+
+            // Animate departing ghosts smoothly away without disturbing layout
+            exitGhosts.forEach(ghost => {
+                resultsList.appendChild(ghost);
+                requestAnimationFrame(() => ghost.classList.add('is-exiting'));
+                setTimeout(() => ghost.remove(), 210);
+            });
+
+            // Invert & play surviving items and group headers into their new sorted slots
+            const animTargets = [];
+            groups.forEach(group => {
+                if (group.hidden) return;
+                const headerEl = group.querySelector('.cmd-group-header');
+                if (headerEl && prevRects.has(headerEl)) animTargets.push(headerEl);
+            });
+            nextVisibleList.forEach(item => {
+                if (prevRects.has(item)) animTargets.push(item);
+            });
+
+            animTargets.forEach(el => {
+                const prev = prevRects.get(el);
+                const next = el.getBoundingClientRect();
+                const dy = prev.top - next.top;
+                if (Math.abs(dy) < 0.5) return;
+
+                el.style.transition = 'none';
+                el.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+                void el.offsetHeight;
+                el.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+                el.style.transform = 'translate3d(0, 0, 0)';
+                const cleanup = setTimeout(() => {
+                    el.style.transition = '';
+                    el.style.transform = '';
+                }, 320);
+                flipCleanupTimers.set(el, cleanup);
+            });
+        } else {
+            if (heightMorphTimer) clearTimeout(heightMorphTimer);
+            resultsList.style.height = '';
+            resultsList.style.transition = '';
+        }
+
+        lastOrderKey = nextOrderKey;
+        prevVisibleSet = nextVisibleSet;
+        updateHighlight(0, !shouldAnimate);
     }
 
     function openPalette(fromTrigger = null) {
@@ -1830,7 +2076,7 @@ function initCommandPalette() {
         const startRect = activeTrigger && activeTrigger.offsetParent !== null ? activeTrigger.getBoundingClientRect() : null;
 
         input.value = '';
-        filterCommands();
+        filterCommands({ animate: false });
         resultsList.scrollTop = 0;
 
         backdrop.hidden = false;
@@ -1887,6 +2133,13 @@ function initCommandPalette() {
         }
 
         setTimeout(() => {
+            clearCmdExitGhosts();
+            if (heightMorphTimer) {
+                clearTimeout(heightMorphTimer);
+                heightMorphTimer = null;
+            }
+            resultsList.style.height = '';
+            resultsList.style.transition = '';
             backdrop.hidden = true;
             backdrop.setAttribute('aria-hidden', 'true');
             dialog.style.transition = '';
@@ -1931,7 +2184,7 @@ function initCommandPalette() {
         if (e.target === backdrop) closePalette(true);
     });
 
-    input.addEventListener('input', filterCommands);
+    input.addEventListener('input', () => filterCommands({ animate: true }));
 
     items.forEach(item => {
         item.addEventListener('click', () => executeItem(item));
