@@ -119,7 +119,7 @@ function initOpeningSequence() {
                     if (currentRun !== runId) return;
                     root.setAttribute('data-hero-unmask', 'done');
                     window.syncNavIndicators?.(false);
-                }, 1260);
+                }, 1680);
             });
         });
     }
@@ -161,12 +161,12 @@ function initOpeningSequence() {
         }
 
         if (emblemVector && emblemDock) {
-            emblemDock.style.transition = 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1)';
+            emblemDock.style.transition = 'transform 1120ms cubic-bezier(0.22, 1, 0.36, 1)';
             emblemDock.style.transform = `translate3d(${emblemVector.dx.toFixed(2)}px, ${emblemVector.dy.toFixed(2)}px, 0) scale(${emblemVector.scale.toFixed(4)})`;
         }
 
         if (wordmarkVector && wordmarkDock) {
-            wordmarkDock.style.transition = 'transform 840ms cubic-bezier(0.22, 1, 0.36, 1) 35ms';
+            wordmarkDock.style.transition = 'transform 1150ms cubic-bezier(0.22, 1, 0.36, 1) 50ms';
             wordmarkDock.style.transform = `translate3d(${wordmarkVector.dx.toFixed(2)}px, ${wordmarkVector.dy.toFixed(2)}px, 0) scale(${wordmarkVector.scale.toFixed(4)})`;
         }
 
@@ -174,7 +174,7 @@ function initOpeningSequence() {
         schedule(() => {
             if (currentRun !== runId) return;
             root.setAttribute('data-hero-unmask', 'active');
-        }, 120);
+        }, 200);
 
         // Seamless pixel-exact handoff of both logo & wordmark into the real sticky header
         schedule(() => {
@@ -186,14 +186,14 @@ function initOpeningSequence() {
             root.setAttribute('data-intro', 'done');
             resetCurtainInlineState();
             window.syncNavIndicators?.(false);
-        }, 890);
+        }, 1220);
 
         // Clear temporary assembly overrides once all staggered sections have settled
         schedule(() => {
             if (currentRun !== runId) return;
             root.setAttribute('data-hero-unmask', 'done');
             window.syncNavIndicators?.(false);
-        }, 1460);
+        }, 1960);
     }
 
     function runOpeningAssembly({ isReplay = false } = {}) {
@@ -211,9 +211,9 @@ function initOpeningSequence() {
         const startTraceAndAssemble = () => {
             if (currentRun !== runId) return;
             const fontsGate = document.fonts?.ready
-                ? Promise.race([document.fonts.ready.catch(() => {}), wait(920)])
+                ? Promise.race([document.fonts.ready.catch(() => {}), wait(1360)])
                 : Promise.resolve();
-            Promise.all([wait(980), fontsGate]).then(() => assembleIntoPage(currentRun));
+            Promise.all([wait(1420), fontsGate]).then(() => assembleIntoPage(currentRun));
         };
 
         if (isReplay) {
@@ -233,7 +233,7 @@ function initOpeningSequence() {
                 void curtain.offsetWidth;
                 curtain.classList.remove('is-resetting');
                 startTraceAndAssemble();
-            }, 250);
+            }, 310);
         } else {
             root.setAttribute('data-intro', 'pending');
             root.setAttribute('data-hero-unmask', 'pending');

@@ -563,7 +563,7 @@ p {
 
     .intro-curtain.is-replay-entering {
         opacity: 0;
-        transition: opacity 240ms ease;
+        transition: opacity 300ms ease;
     }
 
     .intro-curtain.is-replay-entering.is-replay-visible {
@@ -578,7 +578,7 @@ p {
         background: var(--bg-base);
         opacity: 1;
         will-change: opacity;
-        transition: opacity 560ms var(--ease-silk);
+        transition: opacity 780ms var(--ease-silk);
     }
 
     html[data-intro="assembling"] .intro-curtain-bg {
@@ -652,17 +652,17 @@ p {
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-frame,
     html[data-intro="assembling"] .intro-curtain:not(.is-resetting) .intro-mark-frame {
-        animation: introTraceStroke 580ms var(--ease-silk) 70ms forwards;
+        animation: introTraceStroke 820ms var(--ease-silk) 110ms forwards;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-j,
     html[data-intro="assembling"] .intro-curtain:not(.is-resetting) .intro-mark-j {
-        animation: introTraceStroke 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
+        animation: introTraceStroke 760ms cubic-bezier(0.22, 1, 0.36, 1) 70ms forwards;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-dot,
     html[data-intro="assembling"] .intro-curtain:not(.is-resetting) .intro-mark-dot {
-        animation: introDotPop 320ms var(--ease-spring) 420ms forwards;
+        animation: introDotPop 420ms var(--ease-spring) 620ms forwards;
     }
 
     /* Wordmark shares exact typography with .header-wordmark so FLIP dock lands sub-pixel aligned */
@@ -683,7 +683,7 @@ p {
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-wordmark-dock {
-        animation: introWordmarkReveal 520ms var(--ease-silk) 190ms forwards;
+        animation: introWordmarkReveal 720ms var(--ease-silk) 280ms forwards;
     }
 
     html[data-intro="assembling"] .intro-wordmark-dock {
@@ -713,15 +713,15 @@ p {
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-role-line:not(.is-exiting) {
-        animation: introRoleReveal 460ms var(--ease-silk) 340ms forwards;
+        animation: introRoleReveal 620ms var(--ease-silk) 520ms forwards;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-role-line:not(.is-exiting) .intro-role-rule {
-        animation: introRuleExpand 440ms var(--ease-silk) 380ms forwards;
+        animation: introRuleExpand 600ms var(--ease-silk) 580ms forwards;
     }
 
     .intro-role-line.is-exiting {
-        animation: introRoleExit 240ms ease forwards;
+        animation: introRoleExit 340ms ease forwards;
     }
 
     .intro-skip-hint {
@@ -825,52 +825,52 @@ p {
 
     /* 1. Sticky Header Chrome Assembly */
     html[data-hero-unmask="active"] .site-header {
-        transition: border-bottom-color 520ms ease 260ms;
+        transition: border-bottom-color 680ms ease 340ms;
     }
 
     html[data-hero-unmask="active"] .header-divider {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 420ms var(--ease-silk) 140ms, transform 480ms var(--ease-silk) 140ms;
+        transition: opacity 580ms var(--ease-silk) 200ms, transform 640ms var(--ease-silk) 200ms;
     }
 
     html[data-hero-unmask="active"] .header-nav-link {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 440ms var(--ease-silk), transform 520ms var(--ease-silk), color 120ms ease, background-color 140ms ease;
+        transition: opacity 580ms var(--ease-silk), transform 680ms var(--ease-silk), color 120ms ease, background-color 140ms ease;
     }
 
-    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(1) { transition-delay: 180ms; }
-    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(2) { transition-delay: 230ms; }
-    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(3) { transition-delay: 280ms; }
-    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(4) { transition-delay: 330ms; }
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(1) { transition-delay: 240ms; }
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(2) { transition-delay: 305ms; }
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(3) { transition-delay: 370ms; }
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(4) { transition-delay: 435ms; }
 
     @supports (transition-delay: calc(sibling-index() * 1ms)) {
         html[data-hero-unmask="active"] .header-nav-link {
-            transition-delay: calc(130ms + sibling-index() * 50ms);
+            transition-delay: calc(175ms + sibling-index() * 65ms);
         }
     }
 
     html[data-hero-unmask="active"] .header-right {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 520ms var(--ease-silk) 280ms, transform 580ms var(--ease-silk) 280ms;
+        transition: opacity 680ms var(--ease-silk) 360ms, transform 760ms var(--ease-silk) 360ms;
     }
 
     /* 2. Converging Hero Columns Assembly */
     html[data-hero-unmask="active"] .hero-identity-row {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
-        transition: opacity 640ms var(--ease-silk) 130ms, transform 740ms var(--ease-silk) 130ms;
+        transition: opacity 820ms var(--ease-silk) 180ms, transform 940ms var(--ease-silk) 180ms;
     }
 
     html[data-hero-unmask="active"] .hero-headline {
         opacity: 1;
         transform: translate3d(0, 0, 0);
         clip-path: inset(-10% -4% -12% -4%);
-        transition: opacity 720ms var(--ease-silk) 190ms,
-            transform 820ms var(--ease-silk) 190ms,
-            clip-path 820ms var(--ease-silk) 190ms;
+        transition: opacity 920ms var(--ease-silk) 260ms,
+            transform 1060ms var(--ease-silk) 260ms,
+            clip-path 1060ms var(--ease-silk) 260ms;
     }
 
     html[data-hero-unmask="active"] .hero-summary,
@@ -878,46 +878,46 @@ p {
     html[data-hero-unmask="active"] .hero-grounding-strip {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 680ms var(--ease-silk), transform 760ms var(--ease-silk);
+        transition: opacity 860ms var(--ease-silk), transform 960ms var(--ease-silk);
     }
 
-    html[data-hero-unmask="active"] .hero-summary { transition-delay: 260ms; }
-    html[data-hero-unmask="active"] .hero-actions { transition-delay: 330ms; }
-    html[data-hero-unmask="active"] .hero-grounding-strip { transition-delay: 400ms; }
+    html[data-hero-unmask="active"] .hero-summary { transition-delay: 350ms; }
+    html[data-hero-unmask="active"] .hero-actions { transition-delay: 445ms; }
+    html[data-hero-unmask="active"] .hero-grounding-strip { transition-delay: 540ms; }
 
     html[data-hero-unmask="active"] .swiss-panel {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
-        transition: opacity 740ms var(--ease-silk) 210ms, transform 840ms var(--ease-silk) 210ms;
+        transition: opacity 940ms var(--ease-silk) 280ms, transform 1080ms var(--ease-silk) 280ms;
     }
 
     html[data-hero-unmask="active"] .swiss-index-row {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 540ms var(--ease-silk), transform 600ms var(--ease-silk), color 200ms ease;
+        transition: opacity 700ms var(--ease-silk), transform 780ms var(--ease-silk), color 200ms ease;
     }
 
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(1) { transition-delay: 290ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(2) { transition-delay: 355ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(3) { transition-delay: 420ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(4) { transition-delay: 485ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(1) { transition-delay: 380ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(2) { transition-delay: 465ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(3) { transition-delay: 550ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(4) { transition-delay: 635ms; }
 
     @supports (transition-delay: calc(sibling-index() * 1ms)) {
         html[data-hero-unmask="active"] .swiss-index-row {
-            transition-delay: calc(225ms + (sibling-index() - 1) * 65ms);
+            transition-delay: calc(295ms + (sibling-index() - 1) * 85ms);
         }
     }
 
     html[data-hero-unmask="active"] .swiss-spec-stage {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 640ms var(--ease-silk) 400ms, transform 700ms var(--ease-silk) 400ms;
+        transition: opacity 820ms var(--ease-silk) 520ms, transform 900ms var(--ease-silk) 520ms;
     }
 
     html[data-hero-unmask="active"] .mobile-bottom-nav {
         opacity: 1;
         transform: translate3d(-50%, 0, 0);
-        transition: opacity 620ms var(--ease-silk) 340ms, transform 720ms var(--ease-silk) 340ms;
+        transition: opacity 800ms var(--ease-silk) 440ms, transform 920ms var(--ease-silk) 440ms;
     }
 
     /* Architectural hairline beam drawing rightward out from the docking header brand */
@@ -936,7 +936,7 @@ p {
     }
 
     html[data-hero-unmask="active"] .site-header::after {
-        animation: headerHairlineSweep 920ms var(--ease-silk) 90ms forwards;
+        animation: headerHairlineSweep 1180ms var(--ease-silk) 130ms forwards;
     }
 
     @keyframes introTraceStroke {
