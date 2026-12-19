@@ -1764,6 +1764,7 @@ function initCommandPalette() {
 
     if (!backdrop || !dialog || !input || !resultsList) return;
 
+    const groups = Array.from(resultsList.querySelectorAll('.cmd-group'));
     const items = Array.from(resultsList.querySelectorAll('.cmd-item'));
     let activeTrigger = null;
     let highlightedIdx = 0;
@@ -1791,6 +1792,13 @@ function initCommandPalette() {
             item.hidden = !match;
             if (match) count++;
         });
+        groups.forEach(group => {
+            const groupItems = Array.from(group.querySelectorAll('.cmd-item'));
+            const visibleInGroup = groupItems.filter(it => !it.hidden).length;
+            group.hidden = visibleInGroup === 0;
+            const countEl = group.querySelector('.cmd-group-count');
+            if (countEl) countEl.textContent = String(visibleInGroup);
+        });
         if (emptyEl) emptyEl.hidden = count > 0;
         updateHighlight(0);
     }
@@ -1801,6 +1809,7 @@ function initCommandPalette() {
 
         input.value = '';
         filterCommands();
+        resultsList.scrollTop = 0;
 
         backdrop.hidden = false;
         backdrop.setAttribute('aria-hidden', 'false');
