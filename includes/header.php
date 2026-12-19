@@ -41,7 +41,7 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
                         if (document.documentElement.getAttribute('data-hero-unmask') === 'pending') {
                             document.documentElement.setAttribute('data-hero-unmask', 'done');
                         }
-                    }, 2400);
+                    }, 3600);
                 }
             } catch (_) {}
         })();

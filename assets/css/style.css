@@ -563,7 +563,7 @@ p {
 
     .intro-curtain.is-replay-entering {
         opacity: 0;
-        transition: opacity 200ms ease;
+        transition: opacity 260ms ease;
     }
 
     .intro-curtain.is-replay-entering.is-replay-visible {
@@ -578,7 +578,7 @@ p {
         transform: translate3d(0, 0, 0);
         box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
         will-change: transform;
-        transition: transform 620ms cubic-bezier(0.76, 0, 0.24, 1);
+        transition: transform 920ms cubic-bezier(0.76, 0, 0.24, 1);
     }
 
     [data-theme="light"] .intro-curtain-bg {
@@ -660,17 +660,17 @@ p {
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-frame,
     html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-frame {
-        animation: introTraceStroke 360ms var(--ease-silk) 30ms forwards;
+        animation: introTraceStroke 600ms var(--ease-silk) 90ms forwards;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-j,
     html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-j {
-        animation: introTraceStroke 340ms cubic-bezier(0.22, 1, 0.36, 1) 10ms forwards;
+        animation: introTraceStroke 560ms cubic-bezier(0.22, 1, 0.36, 1) 50ms forwards;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-dot,
     html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-dot {
-        animation: introDotPop 240ms var(--ease-spring) 230ms forwards;
+        animation: introDotPop 340ms var(--ease-spring) 430ms forwards;
     }
 
     .intro-stamp-mask {
@@ -687,17 +687,14 @@ p {
         color: var(--text-secondary);
         transform: translateY(115%);
         opacity: 0;
-        transition: transform 240ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-stamp:not(.is-exiting) {
-        animation: introStampRise 360ms var(--ease-silk) 110ms forwards;
+        animation: introStampRise 520ms var(--ease-silk) 230ms forwards;
     }
 
     .intro-stamp.is-exiting {
-        animation: none;
-        transform: translateY(-115%);
-        opacity: 0;
+        animation: introStampExit 340ms cubic-bezier(0.4, 0, 1, 1) forwards;
     }
 
     .intro-stamp-name {
@@ -736,7 +733,7 @@ p {
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-skip-hint {
-        animation: introFadeIn 240ms ease 240ms forwards;
+        animation: introFadeIn 320ms ease 380ms forwards;
     }
 
     .intro-skip-hint:hover {
@@ -784,48 +781,48 @@ p {
     html[data-hero-unmask="active"] .swiss-panel {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 520ms var(--ease-silk), transform 580ms var(--ease-silk);
+        transition: opacity 720ms var(--ease-silk), transform 780ms var(--ease-silk);
     }
 
     html[data-hero-unmask="active"] .hero-headline {
         opacity: 1;
         transform: translate3d(0, 0, 0);
         clip-path: inset(-10% -4% -12% -4%);
-        transition: opacity 540ms var(--ease-silk) 55ms,
-            transform 640ms var(--ease-silk) 55ms,
-            clip-path 640ms var(--ease-silk) 55ms;
+        transition: opacity 740ms var(--ease-silk) 80ms,
+            transform 840ms var(--ease-silk) 80ms,
+            clip-path 840ms var(--ease-silk) 80ms;
     }
 
     html[data-hero-unmask="active"] .hero-summary {
-        transition-delay: 120ms;
+        transition-delay: 170ms;
     }
 
     html[data-hero-unmask="active"] .hero-actions {
-        transition-delay: 180ms;
+        transition-delay: 250ms;
     }
 
     html[data-hero-unmask="active"] .hero-grounding-strip {
-        transition-delay: 230ms;
+        transition-delay: 320ms;
     }
 
     html[data-hero-unmask="active"] .swiss-panel {
-        transition-delay: 100ms;
+        transition-delay: 150ms;
     }
 
     html[data-hero-unmask="active"] .swiss-index-row {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 420ms var(--ease-silk), transform 460ms var(--ease-silk), color 200ms ease;
+        transition: opacity 560ms var(--ease-silk), transform 620ms var(--ease-silk), color 200ms ease;
     }
 
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(1) { transition-delay: 150ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(2) { transition-delay: 198ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(3) { transition-delay: 246ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(4) { transition-delay: 294ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(1) { transition-delay: 210ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(2) { transition-delay: 280ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(3) { transition-delay: 350ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(4) { transition-delay: 420ms; }
 
     @supports (transition-delay: calc(sibling-index() * 1ms)) {
         html[data-hero-unmask="active"] .swiss-index-row {
-            transition-delay: calc(102ms + (sibling-index() - 1) * 48ms);
+            transition-delay: calc(140ms + (sibling-index() - 1) * 70ms);
         }
     }
 
@@ -845,7 +842,7 @@ p {
     }
 
     html[data-hero-unmask="active"] .site-header::after {
-        animation: headerHairlineSweep 680ms var(--ease-silk) 30ms forwards;
+        animation: headerHairlineSweep 920ms var(--ease-silk) 60ms forwards;
     }
 
     @keyframes introTraceStroke {
@@ -876,6 +873,17 @@ p {
         to {
             transform: translateY(0);
             opacity: 1;
+        }
+    }
+
+    @keyframes introStampExit {
+        from {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateY(-115%);
+            opacity: 0;
         }
     }
 

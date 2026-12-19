@@ -112,7 +112,7 @@ function initOpeningSequence() {
                     if (currentRun !== runId) return;
                     root.setAttribute('data-hero-unmask', 'done');
                     window.syncNavIndicators?.(false);
-                }, 760);
+                }, 1180);
             });
         });
     }
@@ -139,7 +139,7 @@ function initOpeningSequence() {
             const dy = (targetRect.top + targetRect.height / 2) - (startRect.top + startRect.height / 2);
             const scale = targetRect.width / startRect.width;
 
-            emblemDock.style.transition = 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)';
+            emblemDock.style.transition = 'transform 840ms cubic-bezier(0.22, 1, 0.36, 1)';
             emblemDock.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
         }
 
@@ -149,14 +149,14 @@ function initOpeningSequence() {
         schedule(() => {
             if (currentRun !== runId) return;
             root.setAttribute('data-hero-unmask', 'active');
-        }, 150);
+        }, 260);
 
         // Seamless pixel-aligned handoff from floating mark back to real navbar emblem
         schedule(() => {
             if (currentRun !== runId) return;
             if (headerEmblem) headerEmblem.classList.remove('is-docking-target');
             if (emblemDock) emblemDock.style.opacity = '0';
-        }, 575);
+        }, 855);
 
         // Detach curtain once sheet clears viewport
         schedule(() => {
@@ -164,14 +164,14 @@ function initOpeningSequence() {
             root.setAttribute('data-intro', 'done');
             resetCurtainInlineState();
             window.syncNavIndicators?.(false);
-        }, 650);
+        }, 960);
 
         // Clean up temporary hero unmask state once stagger settles
         schedule(() => {
             if (currentRun !== runId) return;
             root.setAttribute('data-hero-unmask', 'done');
             window.syncNavIndicators?.(false);
-        }, 980);
+        }, 1420);
     }
 
     function runCurtainSequence({ isReplay = false } = {}) {
@@ -189,9 +189,9 @@ function initOpeningSequence() {
         const startTraceAndDock = () => {
             if (currentRun !== runId) return;
             const fontsGate = document.fonts?.ready
-                ? Promise.race([document.fonts.ready.catch(() => {}), wait(430)])
+                ? Promise.race([document.fonts.ready.catch(() => {}), wait(960)])
                 : Promise.resolve();
-            Promise.all([wait(390), fontsGate]).then(() => dockAndPeel(currentRun));
+            Promise.all([wait(1020), fontsGate]).then(() => dockAndPeel(currentRun));
         };
 
         if (isReplay) {
@@ -211,7 +211,7 @@ function initOpeningSequence() {
                 void curtain.offsetWidth;
                 curtain.classList.remove('is-resetting');
                 startTraceAndDock();
-            }, 210);
+            }, 270);
         } else {
             root.setAttribute('data-intro', 'pending');
             root.setAttribute('data-hero-unmask', 'pending');
