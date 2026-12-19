@@ -24,6 +24,25 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
                 var meta = document.querySelector('meta[name="color-scheme"]');
                 if (meta) meta.content = scheme;
                 document.documentElement.setAttribute('data-theme', scheme);
+
+                var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var hash = window.location.hash;
+                var isDeepLink = hash && hash !== '#' && hash !== '#overview';
+                if (!reduced && !isDeepLink) {
+                    var seen = sessionStorage.getItem('portfolio-intro-seen') === '1';
+                    document.documentElement.setAttribute('data-hero-unmask', 'pending');
+                    if (!seen) {
+                        document.documentElement.setAttribute('data-intro', 'pending');
+                    }
+                    setTimeout(function () {
+                        if (document.documentElement.getAttribute('data-intro') === 'pending') {
+                            document.documentElement.setAttribute('data-intro', 'done');
+                        }
+                        if (document.documentElement.getAttribute('data-hero-unmask') === 'pending') {
+                            document.documentElement.setAttribute('data-hero-unmask', 'done');
+                        }
+                    }, 2400);
+                }
             } catch (_) {}
         })();
     </script>
@@ -45,6 +64,34 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
 </head>
 <body>
 
+<!-- Editorial Opening Sequence (First-Visit Shared-Element Monogram Dock; Bypassed on Repeat Visits & Reduced Motion) -->
+<div class="intro-curtain" id="introCurtain" aria-hidden="true">
+    <div class="intro-curtain-bg" id="introCurtainBg">
+        <div class="intro-curtain-grid" aria-hidden="true"></div>
+        <div class="intro-curtain-edge" aria-hidden="true"></div>
+    </div>
+
+    <div class="intro-stage" id="introStage">
+        <div class="intro-emblem-dock" id="introEmblemDock">
+            <svg class="intro-brand-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect class="intro-mark-frame" x="1.25" y="1.25" width="25.5" height="25.5" rx="6.75" stroke="currentColor" stroke-width="1.5" pathLength="100"/>
+                <path class="intro-mark-j" d="M16.5 7.5v8.25c0 2.65-1.65 4.25-4.35 4.25-1.75 0-3.1-.75-3.9-1.95" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" pathLength="100"/>
+                <circle class="intro-mark-dot" cx="19.25" cy="19.25" r="1.75" fill="currentColor"/>
+            </svg>
+        </div>
+
+        <div class="intro-stamp-mask">
+            <div class="intro-stamp" id="introStamp">
+                <span class="intro-stamp-name"><?= htmlspecialchars($data['site']['author']) ?></span>
+                <span class="intro-stamp-sep" aria-hidden="true"></span>
+                <span class="intro-stamp-role">Frontend &amp; Systems</span>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="intro-skip-hint" id="introSkipBtn" tabindex="-1">Skip</button>
+</div>
+
 <!-- Scroll-Linked Reading Progress Hairline -->
 <div class="reading-progress-track" aria-hidden="true">
     <div class="reading-progress-fill" id="readingProgressFill"></div>
@@ -57,7 +104,7 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
     <div class="header-inner">
         <div class="header-left">
             <a href="#overview" class="header-brand" aria-label="<?= htmlspecialchars($data['site']['author']) ?> — Back to top">
-                <span class="header-emblem"><?= render_icon('brand-mark', 'brand-mark-svg') ?></span>
+                <span class="header-emblem" id="headerBrandEmblem"><?= render_icon('brand-mark', 'brand-mark-svg') ?></span>
                 <span class="header-wordmark"><?= htmlspecialchars($data['site']['author']) ?></span>
             </a>
 

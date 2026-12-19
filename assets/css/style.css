@@ -538,6 +538,376 @@ p {
 }
 
 /* ==========================================================================
+   3b. Editorial Opening Sequence (Shared-Element Monogram Dock & Hero Unmask)
+   ========================================================================== */
+.intro-curtain {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-intro="pending"] .intro-curtain,
+    html[data-intro="peeling"] .intro-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 420;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        contain: layout style;
+    }
+
+    html[data-intro="peeling"] .intro-curtain {
+        pointer-events: none;
+    }
+
+    .intro-curtain.is-replay-entering {
+        opacity: 0;
+        transition: opacity 200ms ease;
+    }
+
+    .intro-curtain.is-replay-entering.is-replay-visible {
+        opacity: 1;
+    }
+
+    .intro-curtain-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: var(--bg-base);
+        transform: translate3d(0, 0, 0);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
+        will-change: transform;
+        transition: transform 620ms cubic-bezier(0.76, 0, 0.24, 1);
+    }
+
+    [data-theme="light"] .intro-curtain-bg {
+        box-shadow: 0 20px 56px rgba(15, 23, 42, 0.14);
+    }
+
+    html[data-intro="peeling"] .intro-curtain-bg {
+        transform: translate3d(0, -102%, 0);
+    }
+
+    .intro-curtain-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, rgba(0, 0, 0, 0.65), transparent 80%);
+        -webkit-mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, rgba(0, 0, 0, 0.65), transparent 80%);
+        opacity: 0.42;
+        pointer-events: none;
+    }
+
+    /* Crisp luminous hem traveling upward along the lifting curtain sheet */
+    .intro-curtain-edge {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent 4%, var(--border-strong) 50%, transparent 96%);
+        opacity: 0.9;
+        pointer-events: none;
+    }
+
+    .intro-stage {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.05rem;
+        pointer-events: none;
+    }
+
+    .intro-emblem-dock {
+        width: 56px;
+        height: 56px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-primary);
+        transform-origin: center center;
+        will-change: transform, opacity;
+    }
+
+    .intro-brand-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    .intro-mark-frame {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        opacity: 0.28;
+    }
+
+    .intro-mark-j {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+    }
+
+    .intro-mark-dot {
+        transform-origin: 19.25px 19.25px;
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-frame,
+    html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-frame {
+        animation: introTraceStroke 360ms var(--ease-silk) 30ms forwards;
+    }
+
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-j,
+    html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-j {
+        animation: introTraceStroke 340ms cubic-bezier(0.22, 1, 0.36, 1) 10ms forwards;
+    }
+
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-dot,
+    html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-dot {
+        animation: introDotPop 240ms var(--ease-spring) 230ms forwards;
+    }
+
+    .intro-stamp-mask {
+        overflow: hidden;
+        padding: 2px 4px;
+    }
+
+    .intro-stamp {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.82rem;
+        letter-spacing: -0.01em;
+        color: var(--text-secondary);
+        transform: translateY(115%);
+        opacity: 0;
+        transition: transform 240ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease;
+    }
+
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-stamp:not(.is-exiting) {
+        animation: introStampRise 360ms var(--ease-silk) 110ms forwards;
+    }
+
+    .intro-stamp.is-exiting {
+        animation: none;
+        transform: translateY(-115%);
+        opacity: 0;
+    }
+
+    .intro-stamp-name {
+        font-family: var(--font-display);
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+    }
+
+    .intro-stamp-sep {
+        width: 1px;
+        height: 11px;
+        background: var(--border-highlight);
+    }
+
+    .intro-stamp-role {
+        font-weight: 500;
+        color: var(--text-muted);
+    }
+
+    .intro-skip-hint {
+        position: fixed;
+        right: max(1.25rem, env(safe-area-inset-right, 1.25rem));
+        bottom: max(1.25rem, env(safe-area-inset-bottom, 1.25rem));
+        z-index: 4;
+        padding: 0.42rem 0.78rem;
+        border-radius: var(--radius-full);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        opacity: 0;
+        transition: opacity 220ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-skip-hint {
+        animation: introFadeIn 240ms ease 240ms forwards;
+    }
+
+    .intro-skip-hint:hover {
+        color: var(--text-primary);
+        border-color: var(--border-highlight);
+    }
+
+    html[data-intro="peeling"] .intro-skip-hint {
+        animation: none;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Hide the real header emblem strictly during docking so shared-element landing has zero double-vision */
+    html[data-intro="pending"] .header-emblem,
+    html[data-intro="peeling"] .header-emblem.is-docking-target {
+        opacity: 0;
+    }
+
+    /* Architectural Hero Unmask (Runs Synced Underneath Curtain Peel AND Solo on Repeat Visits) */
+    html[data-hero-unmask="pending"] .hero-identity-row,
+    html[data-hero-unmask="pending"] .hero-summary,
+    html[data-hero-unmask="pending"] .hero-actions,
+    html[data-hero-unmask="pending"] .hero-grounding-strip,
+    html[data-hero-unmask="pending"] .swiss-panel {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+
+    html[data-hero-unmask="pending"] .hero-headline {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0);
+        clip-path: inset(-10% -4% 100% -4%);
+    }
+
+    html[data-hero-unmask="pending"] .swiss-index-row {
+        opacity: 0;
+        transform: translate3d(-10px, 0, 0);
+    }
+
+    html[data-hero-unmask="active"] .hero-identity-row,
+    html[data-hero-unmask="active"] .hero-summary,
+    html[data-hero-unmask="active"] .hero-actions,
+    html[data-hero-unmask="active"] .hero-grounding-strip,
+    html[data-hero-unmask="active"] .swiss-panel {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition: opacity 520ms var(--ease-silk), transform 580ms var(--ease-silk);
+    }
+
+    html[data-hero-unmask="active"] .hero-headline {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        clip-path: inset(-10% -4% -12% -4%);
+        transition: opacity 540ms var(--ease-silk) 55ms,
+            transform 640ms var(--ease-silk) 55ms,
+            clip-path 640ms var(--ease-silk) 55ms;
+    }
+
+    html[data-hero-unmask="active"] .hero-summary {
+        transition-delay: 120ms;
+    }
+
+    html[data-hero-unmask="active"] .hero-actions {
+        transition-delay: 180ms;
+    }
+
+    html[data-hero-unmask="active"] .hero-grounding-strip {
+        transition-delay: 230ms;
+    }
+
+    html[data-hero-unmask="active"] .swiss-panel {
+        transition-delay: 100ms;
+    }
+
+    html[data-hero-unmask="active"] .swiss-index-row {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition: opacity 420ms var(--ease-silk), transform 460ms var(--ease-silk), color 200ms ease;
+    }
+
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(1) { transition-delay: 150ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(2) { transition-delay: 198ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(3) { transition-delay: 246ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(4) { transition-delay: 294ms; }
+
+    @supports (transition-delay: calc(sibling-index() * 1ms)) {
+        html[data-hero-unmask="active"] .swiss-index-row {
+            transition-delay: calc(102ms + (sibling-index() - 1) * 48ms);
+        }
+    }
+
+    /* Subtle architectural hairline sweep across the sticky header border on entrance */
+    .site-header::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    html[data-hero-unmask="active"] .site-header::after {
+        animation: headerHairlineSweep 680ms var(--ease-silk) 30ms forwards;
+    }
+
+    @keyframes introTraceStroke {
+        from {
+            stroke-dashoffset: 100;
+        }
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    @keyframes introDotPop {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes introStampRise {
+        from {
+            transform: translateY(115%);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes introFadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes headerHairlineSweep {
+        0% {
+            transform: scaleX(0);
+            transform-origin: left center;
+            opacity: 0.9;
+        }
+        55% {
+            transform: scaleX(1);
+            transform-origin: left center;
+            opacity: 0.9;
+        }
+        100% {
+            transform: scaleX(1);
+            transform-origin: right center;
+            opacity: 0;
+        }
+    }
+}
+
+/* ==========================================================================
    4. Purposeful Architectural Header & Frosted Mobile Drawer
    ========================================================================== */
 .site-header {

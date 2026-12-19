@@ -84,6 +84,10 @@ $jsVersion = @filemtime(__DIR__ . '/../assets/js/main.js') ?: '2';
                 <span class="cmd-item-title">Toggle Dark / Light Theme</span>
                 <span class="cmd-item-hint">Appearance</span>
             </button>
+            <button type="button" class="cmd-item" role="option" data-cmd-type="action" data-cmd-target="replay-intro" data-cmd-keywords="replay intro opening sequence animation transition monogram dock">
+                <span class="cmd-item-title">Replay Opening Sequence</span>
+                <span class="cmd-item-hint">Motion</span>
+            </button>
         </div>
 
         <div class="cmd-empty" id="cmdEmpty" hidden>No matching commands found.</div>

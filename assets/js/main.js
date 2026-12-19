@@ -2,6 +2,7 @@
  * Portfolio Motion & Interaction Engine — John Senen Estrella
  *
  * Modules:
+ * 0. Editorial Opening Sequence (Shared-Element Monogram Dock & Hero Unmask)
  * 1. Theme Switcher (Dark Obsidian Carbon / Light Paper)
  * 2. Scroll-Linked Reading Progress Hairline
  * 3. Guided Anchor Scrolling + Arrival Highlights + Nav/Dock Gliding Pills
@@ -23,6 +24,7 @@ const REDUCED_MOTION_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)
 const isReducedMotion = () => REDUCED_MOTION_QUERY.matches;
 
 document.addEventListener('DOMContentLoaded', () => {
+    initOpeningSequence();
     initTheme();
     initReadingProgress();
     initGuidedNavigation();
@@ -39,6 +41,221 @@ document.addEventListener('DOMContentLoaded', () => {
     initEmailCopyProximity();
     initContactFormFlow();
 });
+
+/* ==========================================================================
+   0. Editorial Opening Sequence (Shared-Element Monogram Dock & Hero Unmask)
+   ========================================================================== */
+function initOpeningSequence() {
+    const root = document.documentElement;
+    const curtain = document.getElementById('introCurtain');
+    const emblemDock = document.getElementById('introEmblemDock');
+    const stamp = document.getElementById('introStamp');
+    const skipBtn = document.getElementById('introSkipBtn');
+    const headerEmblem = document.getElementById('headerBrandEmblem');
+
+    const pendingTimers = new Set();
+    let runId = 0;
+
+    function schedule(fn, ms) {
+        const id = setTimeout(() => {
+            pendingTimers.delete(id);
+            fn();
+        }, ms);
+        pendingTimers.add(id);
+        return id;
+    }
+
+    function clearAllTimers() {
+        pendingTimers.forEach(id => clearTimeout(id));
+        pendingTimers.clear();
+    }
+
+    function wait(ms) {
+        return new Promise(resolve => schedule(resolve, ms));
+    }
+
+    function markIntroSeen() {
+        try {
+            sessionStorage.setItem('portfolio-intro-seen', '1');
+        } catch (_) {}
+    }
+
+    function resetCurtainInlineState() {
+        if (emblemDock) {
+            emblemDock.style.transition = '';
+            emblemDock.style.transform = '';
+            emblemDock.style.opacity = '';
+        }
+        if (stamp) stamp.classList.remove('is-exiting');
+        if (curtain) curtain.classList.remove('is-replay-entering', 'is-replay-visible', 'is-resetting');
+        if (headerEmblem) headerEmblem.classList.remove('is-docking-target');
+    }
+
+    function finishImmediately() {
+        runId++;
+        clearAllTimers();
+        resetCurtainInlineState();
+        markIntroSeen();
+        root.setAttribute('data-intro', 'done');
+        root.setAttribute('data-hero-unmask', 'done');
+        window.syncNavIndicators?.(false);
+    }
+
+    function runHeroUnmaskOnly() {
+        const currentRun = ++runId;
+        clearAllTimers();
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (currentRun !== runId) return;
+                root.setAttribute('data-hero-unmask', 'active');
+                schedule(() => {
+                    if (currentRun !== runId) return;
+                    root.setAttribute('data-hero-unmask', 'done');
+                    window.syncNavIndicators?.(false);
+                }, 760);
+            });
+        });
+    }
+
+    function dockAndPeel(currentRun) {
+        if (currentRun !== runId) return;
+
+        if (stamp) stamp.classList.add('is-exiting');
+
+        const startRect = emblemDock ? emblemDock.getBoundingClientRect() : null;
+        const targetRect = headerEmblem ? headerEmblem.getBoundingClientRect() : null;
+        const canDock = Boolean(
+            emblemDock &&
+            startRect &&
+            startRect.width > 0 &&
+            targetRect &&
+            targetRect.width > 0 &&
+            targetRect.height > 0
+        );
+
+        if (canDock) {
+            headerEmblem.classList.add('is-docking-target');
+            const dx = (targetRect.left + targetRect.width / 2) - (startRect.left + startRect.width / 2);
+            const dy = (targetRect.top + targetRect.height / 2) - (startRect.top + startRect.height / 2);
+            const scale = targetRect.width / startRect.width;
+
+            emblemDock.style.transition = 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)';
+            emblemDock.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        }
+
+        root.setAttribute('data-intro', 'peeling');
+
+        // Start hero typographic & Swiss index unmask right as the rising curtain edge clears the hero
+        schedule(() => {
+            if (currentRun !== runId) return;
+            root.setAttribute('data-hero-unmask', 'active');
+        }, 150);
+
+        // Seamless pixel-aligned handoff from floating mark back to real navbar emblem
+        schedule(() => {
+            if (currentRun !== runId) return;
+            if (headerEmblem) headerEmblem.classList.remove('is-docking-target');
+            if (emblemDock) emblemDock.style.opacity = '0';
+        }, 575);
+
+        // Detach curtain once sheet clears viewport
+        schedule(() => {
+            if (currentRun !== runId) return;
+            root.setAttribute('data-intro', 'done');
+            resetCurtainInlineState();
+            window.syncNavIndicators?.(false);
+        }, 650);
+
+        // Clean up temporary hero unmask state once stagger settles
+        schedule(() => {
+            if (currentRun !== runId) return;
+            root.setAttribute('data-hero-unmask', 'done');
+            window.syncNavIndicators?.(false);
+        }, 980);
+    }
+
+    function runCurtainSequence({ isReplay = false } = {}) {
+        if (!curtain || !emblemDock || isReducedMotion()) {
+            finishImmediately();
+            if (isReplay) window.smoothGlideTo?.('#overview');
+            return;
+        }
+
+        const currentRun = ++runId;
+        clearAllTimers();
+        resetCurtainInlineState();
+        markIntroSeen();
+
+        const startTraceAndDock = () => {
+            if (currentRun !== runId) return;
+            const fontsGate = document.fonts?.ready
+                ? Promise.race([document.fonts.ready.catch(() => {}), wait(430)])
+                : Promise.resolve();
+            Promise.all([wait(390), fontsGate]).then(() => dockAndPeel(currentRun));
+        };
+
+        if (isReplay) {
+            // Fade veil over current scroll first so jumping back to #overview has zero jarring flash
+            curtain.classList.add('is-resetting', 'is-replay-entering');
+            root.setAttribute('data-intro', 'pending');
+            requestAnimationFrame(() => {
+                if (currentRun !== runId) return;
+                curtain.classList.add('is-replay-visible');
+            });
+
+            schedule(() => {
+                if (currentRun !== runId) return;
+                window.scrollTo({ top: 0, behavior: 'auto' });
+                root.setAttribute('data-hero-unmask', 'pending');
+                curtain.classList.remove('is-replay-entering', 'is-replay-visible');
+                void curtain.offsetWidth;
+                curtain.classList.remove('is-resetting');
+                startTraceAndDock();
+            }, 210);
+        } else {
+            root.setAttribute('data-intro', 'pending');
+            root.setAttribute('data-hero-unmask', 'pending');
+            startTraceAndDock();
+        }
+    }
+
+    window.replayOpeningSequence = () => runCurtainSequence({ isReplay: true });
+
+    if (skipBtn) {
+        skipBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            finishImmediately();
+        });
+    }
+
+    if (curtain) {
+        curtain.addEventListener('click', () => {
+            if (root.getAttribute('data-intro') === 'pending') {
+                finishImmediately();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && root.getAttribute('data-intro') === 'pending') {
+            finishImmediately();
+        }
+    });
+
+    if (isReducedMotion()) {
+        finishImmediately();
+        return;
+    }
+
+    const introState = root.getAttribute('data-intro');
+    const heroUnmaskState = root.getAttribute('data-hero-unmask');
+
+    if (introState === 'pending') {
+        runCurtainSequence({ isReplay: false });
+    } else if (heroUnmaskState === 'pending') {
+        runHeroUnmaskOnly();
+    }
+}
 
 /* ==========================================================================
    1. Theme Switcher (<meta name="color-scheme"> + data-theme + cross-tab sync)
@@ -1667,6 +1884,7 @@ function initCommandPalette() {
             } else if (type === 'action') {
                 if (target === 'resume') window.openResumeModal?.(trigger);
                 else if (target === 'toggle-theme') window.togglePortfolioTheme?.();
+                else if (target === 'replay-intro') window.replayOpeningSequence?.();
                 else if (target === 'copy-email') {
                     window.smoothGlideTo?.('#contact');
                     setTimeout(() => document.getElementById('copyEmailBtn')?.click(), 520);
