@@ -43,15 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   0. Editorial Opening Sequence (Shared-Element Monogram Dock & Hero Unmask)
+   0. Editorial Opening Sequence (Shared-Element Brand Dock & Page Assembly)
    ========================================================================== */
 function initOpeningSequence() {
     const root = document.documentElement;
     const curtain = document.getElementById('introCurtain');
     const emblemDock = document.getElementById('introEmblemDock');
-    const stamp = document.getElementById('introStamp');
+    const wordmarkDock = document.getElementById('introWordmarkDock');
+    const roleLine = document.getElementById('introRoleLine');
     const skipBtn = document.getElementById('introSkipBtn');
     const headerEmblem = document.getElementById('headerBrandEmblem');
+    const headerWordmark = document.getElementById('headerBrandWordmark');
 
     const pendingTimers = new Set();
     let runId = 0;
@@ -80,15 +82,20 @@ function initOpeningSequence() {
         } catch (_) {}
     }
 
+    function resetDockEl(el) {
+        if (!el) return;
+        el.style.transition = '';
+        el.style.transform = '';
+        el.style.opacity = '';
+    }
+
     function resetCurtainInlineState() {
-        if (emblemDock) {
-            emblemDock.style.transition = '';
-            emblemDock.style.transform = '';
-            emblemDock.style.opacity = '';
-        }
-        if (stamp) stamp.classList.remove('is-exiting');
+        resetDockEl(emblemDock);
+        resetDockEl(wordmarkDock);
+        if (roleLine) roleLine.classList.remove('is-exiting');
         if (curtain) curtain.classList.remove('is-replay-entering', 'is-replay-visible', 'is-resetting');
         if (headerEmblem) headerEmblem.classList.remove('is-docking-target');
+        if (headerWordmark) headerWordmark.classList.remove('is-docking-target');
     }
 
     function finishImmediately() {
@@ -112,69 +119,84 @@ function initOpeningSequence() {
                     if (currentRun !== runId) return;
                     root.setAttribute('data-hero-unmask', 'done');
                     window.syncNavIndicators?.(false);
-                }, 1180);
+                }, 1260);
             });
         });
     }
 
-    function dockAndPeel(currentRun) {
+    function computeFlipDock(sourceEl, targetEl) {
+        if (!sourceEl || !targetEl) return null;
+        const startRect = sourceEl.getBoundingClientRect();
+        const targetRect = targetEl.getBoundingClientRect();
+        if (startRect.width <= 0 || targetRect.width <= 0 || targetRect.height <= 0) return null;
+        return {
+            dx: (targetRect.left + targetRect.width / 2) - (startRect.left + startRect.width / 2),
+            dy: (targetRect.top + targetRect.height / 2) - (startRect.top + startRect.height / 2),
+            scale: targetRect.width / startRect.width
+        };
+    }
+
+    function assembleIntoPage(currentRun) {
         if (currentRun !== runId) return;
 
-        if (stamp) stamp.classList.add('is-exiting');
+        if (roleLine) roleLine.classList.add('is-exiting');
 
-        const startRect = emblemDock ? emblemDock.getBoundingClientRect() : null;
-        const targetRect = headerEmblem ? headerEmblem.getBoundingClientRect() : null;
-        const canDock = Boolean(
-            emblemDock &&
-            startRect &&
-            startRect.width > 0 &&
-            targetRect &&
-            targetRect.width > 0 &&
-            targetRect.height > 0
-        );
+        // Measure both emblem and wordmark BEFORE transitioning so both glide into the real navbar lockup
+        const emblemVector = computeFlipDock(emblemDock, headerEmblem);
+        const wordmarkVector = computeFlipDock(wordmarkDock, headerWordmark);
 
-        if (canDock) {
+        if (emblemVector && headerEmblem) {
             headerEmblem.classList.add('is-docking-target');
-            const dx = (targetRect.left + targetRect.width / 2) - (startRect.left + startRect.width / 2);
-            const dy = (targetRect.top + targetRect.height / 2) - (startRect.top + startRect.height / 2);
-            const scale = targetRect.width / startRect.width;
-
-            emblemDock.style.transition = 'transform 840ms cubic-bezier(0.22, 1, 0.36, 1)';
-            emblemDock.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        }
+        if (wordmarkVector && headerWordmark) {
+            headerWordmark.classList.add('is-docking-target');
         }
 
-        root.setAttribute('data-intro', 'peeling');
+        // Switch wordmark off its reveal keyframe and anchor at neutral (0, 0) before applying FLIP glide
+        root.setAttribute('data-intro', 'assembling');
+        if (wordmarkDock) {
+            wordmarkDock.style.transition = 'none';
+            wordmarkDock.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            void wordmarkDock.offsetWidth;
+        }
 
-        // Start hero typographic & Swiss index unmask right as the rising curtain edge clears the hero
+        if (emblemVector && emblemDock) {
+            emblemDock.style.transition = 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1)';
+            emblemDock.style.transform = `translate3d(${emblemVector.dx.toFixed(2)}px, ${emblemVector.dy.toFixed(2)}px, 0) scale(${emblemVector.scale.toFixed(4)})`;
+        }
+
+        if (wordmarkVector && wordmarkDock) {
+            wordmarkDock.style.transition = 'transform 840ms cubic-bezier(0.22, 1, 0.36, 1) 35ms';
+            wordmarkDock.style.transform = `translate3d(${wordmarkVector.dx.toFixed(2)}px, ${wordmarkVector.dy.toFixed(2)}px, 0) scale(${wordmarkVector.scale.toFixed(4)})`;
+        }
+
+        // Assemble header chrome, converging hero columns & Swiss index directly as the blueprint clears
         schedule(() => {
             if (currentRun !== runId) return;
             root.setAttribute('data-hero-unmask', 'active');
-        }, 260);
+        }, 120);
 
-        // Seamless pixel-aligned handoff from floating mark back to real navbar emblem
+        // Seamless pixel-exact handoff of both logo & wordmark into the real sticky header
         schedule(() => {
             if (currentRun !== runId) return;
             if (headerEmblem) headerEmblem.classList.remove('is-docking-target');
+            if (headerWordmark) headerWordmark.classList.remove('is-docking-target');
             if (emblemDock) emblemDock.style.opacity = '0';
-        }, 855);
-
-        // Detach curtain once sheet clears viewport
-        schedule(() => {
-            if (currentRun !== runId) return;
+            if (wordmarkDock) wordmarkDock.style.opacity = '0';
             root.setAttribute('data-intro', 'done');
             resetCurtainInlineState();
             window.syncNavIndicators?.(false);
-        }, 960);
+        }, 890);
 
-        // Clean up temporary hero unmask state once stagger settles
+        // Clear temporary assembly overrides once all staggered sections have settled
         schedule(() => {
             if (currentRun !== runId) return;
             root.setAttribute('data-hero-unmask', 'done');
             window.syncNavIndicators?.(false);
-        }, 1420);
+        }, 1460);
     }
 
-    function runCurtainSequence({ isReplay = false } = {}) {
+    function runOpeningAssembly({ isReplay = false } = {}) {
         if (!curtain || !emblemDock || isReducedMotion()) {
             finishImmediately();
             if (isReplay) window.smoothGlideTo?.('#overview');
@@ -186,16 +208,16 @@ function initOpeningSequence() {
         resetCurtainInlineState();
         markIntroSeen();
 
-        const startTraceAndDock = () => {
+        const startTraceAndAssemble = () => {
             if (currentRun !== runId) return;
             const fontsGate = document.fonts?.ready
-                ? Promise.race([document.fonts.ready.catch(() => {}), wait(960)])
+                ? Promise.race([document.fonts.ready.catch(() => {}), wait(920)])
                 : Promise.resolve();
-            Promise.all([wait(1020), fontsGate]).then(() => dockAndPeel(currentRun));
+            Promise.all([wait(980), fontsGate]).then(() => assembleIntoPage(currentRun));
         };
 
         if (isReplay) {
-            // Fade veil over current scroll first so jumping back to #overview has zero jarring flash
+            // Softly dissolve blueprint canvas over current view before resetting scroll to top
             curtain.classList.add('is-resetting', 'is-replay-entering');
             root.setAttribute('data-intro', 'pending');
             requestAnimationFrame(() => {
@@ -210,16 +232,16 @@ function initOpeningSequence() {
                 curtain.classList.remove('is-replay-entering', 'is-replay-visible');
                 void curtain.offsetWidth;
                 curtain.classList.remove('is-resetting');
-                startTraceAndDock();
-            }, 270);
+                startTraceAndAssemble();
+            }, 250);
         } else {
             root.setAttribute('data-intro', 'pending');
             root.setAttribute('data-hero-unmask', 'pending');
-            startTraceAndDock();
+            startTraceAndAssemble();
         }
     }
 
-    window.replayOpeningSequence = () => runCurtainSequence({ isReplay: true });
+    window.replayOpeningSequence = () => runOpeningAssembly({ isReplay: true });
 
     if (skipBtn) {
         skipBtn.addEventListener('click', (e) => {
@@ -251,7 +273,7 @@ function initOpeningSequence() {
     const heroUnmaskState = root.getAttribute('data-hero-unmask');
 
     if (introState === 'pending') {
-        runCurtainSequence({ isReplay: false });
+        runOpeningAssembly({ isReplay: false });
     } else if (heroUnmaskState === 'pending') {
         runHeroUnmaskOnly();
     }

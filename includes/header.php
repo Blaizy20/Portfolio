@@ -64,28 +64,28 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
 </head>
 <body>
 
-<!-- Editorial Opening Sequence (First-Visit Shared-Element Monogram Dock; Bypassed on Repeat Visits & Reduced Motion) -->
+<!-- Editorial Opening Sequence (Shared-Element Brand Lockup Dock & Architectural Page Assembly) -->
 <div class="intro-curtain" id="introCurtain" aria-hidden="true">
     <div class="intro-curtain-bg" id="introCurtainBg">
         <div class="intro-curtain-grid" aria-hidden="true"></div>
-        <div class="intro-curtain-edge" aria-hidden="true"></div>
     </div>
 
     <div class="intro-stage" id="introStage">
-        <div class="intro-emblem-dock" id="introEmblemDock">
-            <svg class="intro-brand-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect class="intro-mark-frame" x="1.25" y="1.25" width="25.5" height="25.5" rx="6.75" stroke="currentColor" stroke-width="1.5" pathLength="100"/>
-                <path class="intro-mark-j" d="M16.5 7.5v8.25c0 2.65-1.65 4.25-4.35 4.25-1.75 0-3.1-.75-3.9-1.95" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" pathLength="100"/>
-                <circle class="intro-mark-dot" cx="19.25" cy="19.25" r="1.75" fill="currentColor"/>
-            </svg>
+        <div class="intro-brand-lockup" id="introBrandLockup">
+            <div class="intro-emblem-dock" id="introEmblemDock">
+                <svg class="intro-brand-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect class="intro-mark-frame" x="1.25" y="1.25" width="25.5" height="25.5" rx="6.75" stroke="currentColor" stroke-width="1.5" pathLength="100"/>
+                    <path class="intro-mark-j" d="M16.5 7.5v8.25c0 2.65-1.65 4.25-4.35 4.25-1.75 0-3.1-.75-3.9-1.95" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" pathLength="100"/>
+                    <circle class="intro-mark-dot" cx="19.25" cy="19.25" r="1.75" fill="currentColor"/>
+                </svg>
+            </div>
+            <span class="intro-wordmark-dock" id="introWordmarkDock"><?= htmlspecialchars($data['site']['author']) ?></span>
         </div>
 
-        <div class="intro-stamp-mask">
-            <div class="intro-stamp" id="introStamp">
-                <span class="intro-stamp-name"><?= htmlspecialchars($data['site']['author']) ?></span>
-                <span class="intro-stamp-sep" aria-hidden="true"></span>
-                <span class="intro-stamp-role">Frontend &amp; Systems</span>
-            </div>
+        <div class="intro-role-line" id="introRoleLine">
+            <span class="intro-role-rule" aria-hidden="true"></span>
+            <span class="intro-role-text">Frontend &amp; Web Systems</span>
+            <span class="intro-role-rule" aria-hidden="true"></span>
         </div>
     </div>
 
@@ -105,7 +105,7 @@ $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '2';
         <div class="header-left">
             <a href="#overview" class="header-brand" aria-label="<?= htmlspecialchars($data['site']['author']) ?> — Back to top">
                 <span class="header-emblem" id="headerBrandEmblem"><?= render_icon('brand-mark', 'brand-mark-svg') ?></span>
-                <span class="header-wordmark"><?= htmlspecialchars($data['site']['author']) ?></span>
+                <span class="header-wordmark" id="headerBrandWordmark"><?= htmlspecialchars($data['site']['author']) ?></span>
             </a>
 
             <span class="header-divider" aria-hidden="true"></span>

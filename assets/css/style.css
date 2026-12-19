@@ -538,7 +538,7 @@ p {
 }
 
 /* ==========================================================================
-   3b. Editorial Opening Sequence (Shared-Element Monogram Dock & Hero Unmask)
+   3b. Editorial Opening Sequence (Shared-Element Brand Dock & Page Assembly)
    ========================================================================== */
 .intro-curtain {
     display: none;
@@ -546,7 +546,7 @@ p {
 
 @media (prefers-reduced-motion: no-preference) {
     html[data-intro="pending"] .intro-curtain,
-    html[data-intro="peeling"] .intro-curtain {
+    html[data-intro="assembling"] .intro-curtain {
         position: fixed;
         inset: 0;
         z-index: 420;
@@ -557,36 +557,32 @@ p {
         contain: layout style;
     }
 
-    html[data-intro="peeling"] .intro-curtain {
+    html[data-intro="assembling"] .intro-curtain {
         pointer-events: none;
     }
 
     .intro-curtain.is-replay-entering {
         opacity: 0;
-        transition: opacity 260ms ease;
+        transition: opacity 240ms ease;
     }
 
     .intro-curtain.is-replay-entering.is-replay-visible {
         opacity: 1;
     }
 
+    /* In-place blueprint surface dissolve (no disconnected sliding curtain box) */
     .intro-curtain-bg {
         position: absolute;
         inset: 0;
         z-index: 1;
         background: var(--bg-base);
-        transform: translate3d(0, 0, 0);
-        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
-        will-change: transform;
-        transition: transform 920ms cubic-bezier(0.76, 0, 0.24, 1);
+        opacity: 1;
+        will-change: opacity;
+        transition: opacity 560ms var(--ease-silk);
     }
 
-    [data-theme="light"] .intro-curtain-bg {
-        box-shadow: 0 20px 56px rgba(15, 23, 42, 0.14);
-    }
-
-    html[data-intro="peeling"] .intro-curtain-bg {
-        transform: translate3d(0, -102%, 0);
+    html[data-intro="assembling"] .intro-curtain-bg {
+        opacity: 0;
     }
 
     .intro-curtain-grid {
@@ -596,21 +592,9 @@ p {
             linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
             linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
         background-size: 72px 72px;
-        mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, rgba(0, 0, 0, 0.65), transparent 80%);
-        -webkit-mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, rgba(0, 0, 0, 0.65), transparent 80%);
-        opacity: 0.42;
-        pointer-events: none;
-    }
-
-    /* Crisp luminous hem traveling upward along the lifting curtain sheet */
-    .intro-curtain-edge {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 1px;
-        background: linear-gradient(90deg, transparent 4%, var(--border-strong) 50%, transparent 96%);
-        opacity: 0.9;
+        mask-image: radial-gradient(ellipse 68% 62% at 50% 42%, rgba(0, 0, 0, 0.58), transparent 80%);
+        -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 42%, rgba(0, 0, 0, 0.58), transparent 80%);
+        opacity: 0.45;
         pointer-events: none;
     }
 
@@ -620,16 +604,24 @@ p {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 1.05rem;
+        gap: 0.95rem;
+        padding: 0 1.25rem;
         pointer-events: none;
     }
 
+    .intro-brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
     .intro-emblem-dock {
-        width: 56px;
-        height: 56px;
+        width: 48px;
+        height: 48px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
         color: var(--text-primary);
         transform-origin: center center;
         will-change: transform, opacity;
@@ -659,60 +651,77 @@ p {
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-frame,
-    html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-frame {
-        animation: introTraceStroke 600ms var(--ease-silk) 90ms forwards;
+    html[data-intro="assembling"] .intro-curtain:not(.is-resetting) .intro-mark-frame {
+        animation: introTraceStroke 580ms var(--ease-silk) 70ms forwards;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-j,
-    html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-j {
-        animation: introTraceStroke 560ms cubic-bezier(0.22, 1, 0.36, 1) 50ms forwards;
+    html[data-intro="assembling"] .intro-curtain:not(.is-resetting) .intro-mark-j {
+        animation: introTraceStroke 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-mark-dot,
-    html[data-intro="peeling"] .intro-curtain:not(.is-resetting) .intro-mark-dot {
-        animation: introDotPop 340ms var(--ease-spring) 430ms forwards;
+    html[data-intro="assembling"] .intro-curtain:not(.is-resetting) .intro-mark-dot {
+        animation: introDotPop 320ms var(--ease-spring) 420ms forwards;
     }
 
-    .intro-stamp-mask {
-        overflow: hidden;
-        padding: 2px 4px;
+    /* Wordmark shares exact typography with .header-wordmark so FLIP dock lands sub-pixel aligned */
+    .intro-wordmark-dock {
+        display: inline-block;
+        font-family: var(--font-display);
+        font-size: clamp(1.22rem, 3.2vw, 1.52rem);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        white-space: nowrap;
+        transform-origin: center center;
+        will-change: transform, opacity;
+        opacity: 0;
+        clip-path: inset(-12% -4% 100% -4%);
+        transform: translate3d(0, 12px, 0);
     }
 
-    .intro-stamp {
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-wordmark-dock {
+        animation: introWordmarkReveal 520ms var(--ease-silk) 190ms forwards;
+    }
+
+    html[data-intro="assembling"] .intro-wordmark-dock {
+        animation: none;
+        opacity: 1;
+        clip-path: none;
+    }
+
+    .intro-role-line {
         display: inline-flex;
         align-items: center;
-        gap: 0.65rem;
-        font-size: 0.82rem;
-        letter-spacing: -0.01em;
-        color: var(--text-secondary);
-        transform: translateY(115%);
-        opacity: 0;
-    }
-
-    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-stamp:not(.is-exiting) {
-        animation: introStampRise 520ms var(--ease-silk) 230ms forwards;
-    }
-
-    .intro-stamp.is-exiting {
-        animation: introStampExit 340ms cubic-bezier(0.4, 0, 1, 1) forwards;
-    }
-
-    .intro-stamp-name {
-        font-family: var(--font-display);
-        font-weight: 800;
-        color: var(--text-primary);
-        letter-spacing: -0.02em;
-    }
-
-    .intro-stamp-sep {
-        width: 1px;
-        height: 11px;
-        background: var(--border-highlight);
-    }
-
-    .intro-stamp-role {
-        font-weight: 500;
+        gap: 0.7rem;
+        font-size: 0.74rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
         color: var(--text-muted);
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+
+    .intro-role-rule {
+        width: 24px;
+        height: 1px;
+        background: var(--border-highlight);
+        transform: scaleX(0);
+    }
+
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-role-line:not(.is-exiting) {
+        animation: introRoleReveal 460ms var(--ease-silk) 340ms forwards;
+    }
+
+    html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-role-line:not(.is-exiting) .intro-role-rule {
+        animation: introRuleExpand 440ms var(--ease-silk) 380ms forwards;
+    }
+
+    .intro-role-line.is-exiting {
+        animation: introRoleExit 240ms ease forwards;
     }
 
     .intro-skip-hint {
@@ -733,7 +742,7 @@ p {
     }
 
     html[data-intro="pending"] .intro-curtain:not(.is-resetting) .intro-skip-hint {
-        animation: introFadeIn 320ms ease 380ms forwards;
+        animation: introFadeIn 320ms ease 360ms forwards;
     }
 
     .intro-skip-hint:hover {
@@ -741,26 +750,44 @@ p {
         border-color: var(--border-highlight);
     }
 
-    html[data-intro="peeling"] .intro-skip-hint {
+    html[data-intro="assembling"] .intro-skip-hint {
         animation: none;
         opacity: 0;
         pointer-events: none;
     }
 
-    /* Hide the real header emblem strictly during docking so shared-element landing has zero double-vision */
+    /* Hide real header brand targets strictly while floating emblem + wordmark glide into them */
     html[data-intro="pending"] .header-emblem,
-    html[data-intro="peeling"] .header-emblem.is-docking-target {
+    html[data-intro="pending"] .header-wordmark,
+    html[data-intro="assembling"] .header-emblem.is-docking-target,
+    html[data-intro="assembling"] .header-wordmark.is-docking-target {
         opacity: 0;
     }
 
-    /* Architectural Hero Unmask (Runs Synced Underneath Curtain Peel AND Solo on Repeat Visits) */
-    html[data-hero-unmask="pending"] .hero-identity-row,
-    html[data-hero-unmask="pending"] .hero-summary,
-    html[data-hero-unmask="pending"] .hero-actions,
-    html[data-hero-unmask="pending"] .hero-grounding-strip,
-    html[data-hero-unmask="pending"] .swiss-panel {
+    /* ======================================================================
+       Architectural Webpage Assembly (Unfolds Outward from Docking Header)
+       ====================================================================== */
+
+    /* 1. Sticky Header Chrome Poised States */
+    html[data-hero-unmask="pending"] .site-header {
+        border-bottom-color: transparent;
+    }
+
+    html[data-hero-unmask="pending"] .header-divider,
+    html[data-hero-unmask="pending"] .header-nav-link,
+    html[data-hero-unmask="pending"] .header-right {
         opacity: 0;
-        transform: translate3d(0, 18px, 0);
+        transform: translate3d(-12px, 0, 0);
+    }
+
+    html[data-hero-unmask="pending"] .header-nav-underline {
+        opacity: 0 !important;
+    }
+
+    /* 2. Converging Hero Columns Poised States (Left thesis + Right Swiss panel) */
+    html[data-hero-unmask="pending"] .hero-identity-row {
+        opacity: 0;
+        transform: translate3d(-16px, 0, 0) scale(0.97);
     }
 
     html[data-hero-unmask="pending"] .hero-headline {
@@ -769,64 +796,131 @@ p {
         clip-path: inset(-10% -4% 100% -4%);
     }
 
-    html[data-hero-unmask="pending"] .swiss-index-row {
+    html[data-hero-unmask="pending"] .hero-summary,
+    html[data-hero-unmask="pending"] .hero-actions,
+    html[data-hero-unmask="pending"] .hero-grounding-strip {
         opacity: 0;
-        transform: translate3d(-10px, 0, 0);
+        transform: translate3d(0, 18px, 0);
     }
 
-    html[data-hero-unmask="active"] .hero-identity-row,
-    html[data-hero-unmask="active"] .hero-summary,
-    html[data-hero-unmask="active"] .hero-actions,
-    html[data-hero-unmask="active"] .hero-grounding-strip,
-    html[data-hero-unmask="active"] .swiss-panel {
+    html[data-hero-unmask="pending"] .swiss-panel {
+        opacity: 0;
+        transform: translate3d(26px, 0, 0) scale(0.985);
+    }
+
+    html[data-hero-unmask="pending"] .swiss-index-row {
+        opacity: 0;
+        transform: translate3d(12px, 0, 0);
+    }
+
+    html[data-hero-unmask="pending"] .swiss-spec-stage {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+
+    html[data-hero-unmask="pending"] .mobile-bottom-nav {
+        opacity: 0;
+        transform: translate3d(-50%, 26px, 0);
+    }
+
+    /* 1. Sticky Header Chrome Assembly */
+    html[data-hero-unmask="active"] .site-header {
+        transition: border-bottom-color 520ms ease 260ms;
+    }
+
+    html[data-hero-unmask="active"] .header-divider {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 720ms var(--ease-silk), transform 780ms var(--ease-silk);
+        transition: opacity 420ms var(--ease-silk) 140ms, transform 480ms var(--ease-silk) 140ms;
+    }
+
+    html[data-hero-unmask="active"] .header-nav-link {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition: opacity 440ms var(--ease-silk), transform 520ms var(--ease-silk), color 120ms ease, background-color 140ms ease;
+    }
+
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(1) { transition-delay: 180ms; }
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(2) { transition-delay: 230ms; }
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(3) { transition-delay: 280ms; }
+    html[data-hero-unmask="active"] .header-nav-link:nth-of-type(4) { transition-delay: 330ms; }
+
+    @supports (transition-delay: calc(sibling-index() * 1ms)) {
+        html[data-hero-unmask="active"] .header-nav-link {
+            transition-delay: calc(130ms + sibling-index() * 50ms);
+        }
+    }
+
+    html[data-hero-unmask="active"] .header-right {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition: opacity 520ms var(--ease-silk) 280ms, transform 580ms var(--ease-silk) 280ms;
+    }
+
+    /* 2. Converging Hero Columns Assembly */
+    html[data-hero-unmask="active"] .hero-identity-row {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition: opacity 640ms var(--ease-silk) 130ms, transform 740ms var(--ease-silk) 130ms;
     }
 
     html[data-hero-unmask="active"] .hero-headline {
         opacity: 1;
         transform: translate3d(0, 0, 0);
         clip-path: inset(-10% -4% -12% -4%);
-        transition: opacity 740ms var(--ease-silk) 80ms,
-            transform 840ms var(--ease-silk) 80ms,
-            clip-path 840ms var(--ease-silk) 80ms;
+        transition: opacity 720ms var(--ease-silk) 190ms,
+            transform 820ms var(--ease-silk) 190ms,
+            clip-path 820ms var(--ease-silk) 190ms;
     }
 
-    html[data-hero-unmask="active"] .hero-summary {
-        transition-delay: 170ms;
-    }
-
-    html[data-hero-unmask="active"] .hero-actions {
-        transition-delay: 250ms;
-    }
-
+    html[data-hero-unmask="active"] .hero-summary,
+    html[data-hero-unmask="active"] .hero-actions,
     html[data-hero-unmask="active"] .hero-grounding-strip {
-        transition-delay: 320ms;
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition: opacity 680ms var(--ease-silk), transform 760ms var(--ease-silk);
     }
+
+    html[data-hero-unmask="active"] .hero-summary { transition-delay: 260ms; }
+    html[data-hero-unmask="active"] .hero-actions { transition-delay: 330ms; }
+    html[data-hero-unmask="active"] .hero-grounding-strip { transition-delay: 400ms; }
 
     html[data-hero-unmask="active"] .swiss-panel {
-        transition-delay: 150ms;
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition: opacity 740ms var(--ease-silk) 210ms, transform 840ms var(--ease-silk) 210ms;
     }
 
     html[data-hero-unmask="active"] .swiss-index-row {
         opacity: 1;
         transform: translate3d(0, 0, 0);
-        transition: opacity 560ms var(--ease-silk), transform 620ms var(--ease-silk), color 200ms ease;
+        transition: opacity 540ms var(--ease-silk), transform 600ms var(--ease-silk), color 200ms ease;
     }
 
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(1) { transition-delay: 210ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(2) { transition-delay: 280ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(3) { transition-delay: 350ms; }
-    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(4) { transition-delay: 420ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(1) { transition-delay: 290ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(2) { transition-delay: 355ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(3) { transition-delay: 420ms; }
+    html[data-hero-unmask="active"] .swiss-index-row:nth-of-type(4) { transition-delay: 485ms; }
 
     @supports (transition-delay: calc(sibling-index() * 1ms)) {
         html[data-hero-unmask="active"] .swiss-index-row {
-            transition-delay: calc(140ms + (sibling-index() - 1) * 70ms);
+            transition-delay: calc(225ms + (sibling-index() - 1) * 65ms);
         }
     }
 
-    /* Subtle architectural hairline sweep across the sticky header border on entrance */
+    html[data-hero-unmask="active"] .swiss-spec-stage {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition: opacity 640ms var(--ease-silk) 400ms, transform 700ms var(--ease-silk) 400ms;
+    }
+
+    html[data-hero-unmask="active"] .mobile-bottom-nav {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0);
+        transition: opacity 620ms var(--ease-silk) 340ms, transform 720ms var(--ease-silk) 340ms;
+    }
+
+    /* Architectural hairline beam drawing rightward out from the docking header brand */
     .site-header::after {
         content: '';
         position: absolute;
@@ -834,7 +928,7 @@ p {
         right: 0;
         bottom: -1px;
         height: 1px;
-        background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+        background: linear-gradient(90deg, var(--border-strong), var(--border-highlight) 65%, transparent);
         transform: scaleX(0);
         transform-origin: left center;
         opacity: 0;
@@ -842,7 +936,7 @@ p {
     }
 
     html[data-hero-unmask="active"] .site-header::after {
-        animation: headerHairlineSweep 920ms var(--ease-silk) 60ms forwards;
+        animation: headerHairlineSweep 920ms var(--ease-silk) 90ms forwards;
     }
 
     @keyframes introTraceStroke {
@@ -865,25 +959,47 @@ p {
         }
     }
 
-    @keyframes introStampRise {
+    @keyframes introWordmarkReveal {
         from {
-            transform: translateY(115%);
             opacity: 0;
+            clip-path: inset(-12% -4% 100% -4%);
+            transform: translate3d(0, 12px, 0);
         }
         to {
-            transform: translateY(0);
             opacity: 1;
+            clip-path: inset(-12% -4% -12% -4%);
+            transform: translate3d(0, 0, 0);
         }
     }
 
-    @keyframes introStampExit {
+    @keyframes introRoleReveal {
         from {
-            transform: translateY(0);
-            opacity: 1;
+            opacity: 0;
+            transform: translate3d(0, 8px, 0);
         }
         to {
-            transform: translateY(-115%);
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes introRuleExpand {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    @keyframes introRoleExit {
+        from {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        to {
             opacity: 0;
+            transform: translate3d(0, -6px, 0) scale(0.92);
         }
     }
 
@@ -900,9 +1016,9 @@ p {
         0% {
             transform: scaleX(0);
             transform-origin: left center;
-            opacity: 0.9;
+            opacity: 0.95;
         }
-        55% {
+        58% {
             transform: scaleX(1);
             transform-origin: left center;
             opacity: 0.9;
