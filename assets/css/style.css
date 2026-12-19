@@ -4535,6 +4535,38 @@ p {
     opacity: 0.55;
 }
 
+.cmd-group-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.cmd-recent-clear {
+    pointer-events: auto;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0.12rem 0.42rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.cmd-recent-clear:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+    border-color: var(--border-subtle);
+}
+
+.cmd-item-hint--recent {
+    padding: 0.12rem 0.42rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-recessed);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+}
+
 .cmd-group-items {
     display: flex;
     flex-direction: column;

@@ -1393,6 +1393,8 @@ function initCaseStudyReader() {
         const idx = projects.findIndex(p => p.id === projectId);
         if (idx === -1) return;
 
+        window.recordCommandHistory?.('case', projectId);
+
         originTitleEl = sourceTitleEl;
         lastTriggerEl = triggerEl || sourceTitleEl || document.activeElement;
 
@@ -1828,36 +1830,109 @@ function initCommandPalette() {
 
     if (!backdrop || !dialog || !input || !resultsList) return;
 
-    const groups = Array.from(resultsList.querySelectorAll('.cmd-group'));
-    const items = Array.from(resultsList.querySelectorAll('.cmd-item'));
+    const recentGroup = document.getElementById('cmdRecentGroup');
+    const recentList = document.getElementById('cmdRecentList');
+    const recentCountEl = document.getElementById('cmdRecentCount');
+    const recentClearBtn = document.getElementById('cmdRecentClearBtn');
+
+    const RECENT_STORAGE_KEY = 'portfolio-cmd-recent';
+    const MAX_RECENT_ITEMS = 3;
+
+    const staticGroups = Array.from(resultsList.querySelectorAll('.cmd-group:not(.cmd-group--recent)'));
+    const canonicalItems = Array.from(resultsList.querySelectorAll('.cmd-group:not(.cmd-group--recent) .cmd-item'));
     const itemMeta = new Map();
-    groups.forEach((group, gIdx) => {
+    const canonicalByActionKey = new Map();
+
+    staticGroups.forEach((group, gIdx) => {
         const list = group.querySelector('.cmd-group-items');
         const groupItems = Array.from(group.querySelectorAll('.cmd-item'));
         groupItems.forEach((item, iIdx) => {
+            const type = item.getAttribute('data-cmd-type') || '';
+            const target = item.getAttribute('data-cmd-target') || '';
+            const actionKey = `${type}:${target}`;
             itemMeta.set(item, {
                 group,
                 container: list,
                 originalIndex: iIdx,
-                key: `${gIdx}:${iIdx}`
+                key: `${gIdx}:${iIdx}`,
+                actionKey
             });
+            if (type && target) canonicalByActionKey.set(actionKey, item);
         });
     });
 
+    let recentKeys = [];
+    try {
+        const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+            recentKeys = parsed
+                .filter(k => typeof k === 'string' && canonicalByActionKey.has(k))
+                .slice(0, MAX_RECENT_ITEMS);
+        }
+    } catch (_) {}
+
+    function persistRecentKeys() {
+        try {
+            if (recentKeys.length) localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentKeys));
+            else localStorage.removeItem(RECENT_STORAGE_KEY);
+        } catch (_) {}
+    }
+
+    function renderRecentItems() {
+        if (!recentList || !recentGroup) return [];
+        const nodes = [];
+        recentKeys.forEach((actionKey, idx) => {
+            const source = canonicalByActionKey.get(actionKey);
+            if (!source) return;
+            const clone = source.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.classList.remove('is-highlighted', 'is-cmd-entering');
+            clone.style.transition = '';
+            clone.style.transform = '';
+            clone.style.animationDelay = '';
+            clone.hidden = false;
+            clone.setAttribute('data-cmd-recent', 'true');
+            clone.setAttribute('data-cmd-recent-key', `recent:${idx}:${actionKey}`);
+            const hint = clone.querySelector('.cmd-item-hint');
+            if (hint) {
+                hint.classList.add('cmd-item-hint--recent');
+                hint.textContent = idx === 0 ? 'Last used' : 'Recent';
+            }
+            nodes.push(clone);
+        });
+        recentList.replaceChildren(...nodes);
+        if (recentCountEl) recentCountEl.textContent = String(nodes.length);
+        return nodes;
+    }
+
+    function recordCommandHistory(type, target) {
+        if (!type || !target) return;
+        const actionKey = `${type}:${target}`;
+        if (!canonicalByActionKey.has(actionKey)) return;
+        recentKeys = [actionKey, ...recentKeys.filter(k => k !== actionKey)].slice(0, MAX_RECENT_ITEMS);
+        persistRecentKeys();
+        renderRecentItems();
+    }
+
+    window.recordCommandHistory = recordCommandHistory;
+    renderRecentItems();
+
     let activeTrigger = null;
     let highlightedIdx = 0;
-    let lastOrderKey = items.map(it => itemMeta.get(it)?.key || '').join('|');
-    let prevVisibleSet = new Set(items);
+    let lastOrderKey = '';
+    let prevVisibleSet = new Set();
     let heightMorphTimer = null;
     const flipCleanupTimers = new WeakMap();
 
     function getVisibleItems() {
-        return Array.from(resultsList.querySelectorAll('.cmd-item:not(.cmd-item-exit-ghost)')).filter(it => !it.hidden);
+        return Array.from(resultsList.querySelectorAll('.cmd-item:not(.cmd-item-exit-ghost)')).filter(it => !it.hidden && !it.closest('.cmd-group')?.hidden);
     }
 
     function updateHighlight(idx, scroll = true) {
+        const allRendered = Array.from(resultsList.querySelectorAll('.cmd-item:not(.cmd-item-exit-ghost)'));
         const visible = getVisibleItems();
-        items.forEach(it => it.classList.remove('is-highlighted'));
+        allRendered.forEach(it => it.classList.remove('is-highlighted'));
         if (!visible.length) return;
         highlightedIdx = (idx + visible.length) % visible.length;
         visible[highlightedIdx].classList.add('is-highlighted');
@@ -1891,13 +1966,20 @@ function initCommandPalette() {
     function filterCommands({ animate = true } = {}) {
         const q = input.value.trim().toLowerCase();
         const shouldAnimate = animate && !isReducedMotion() && backdrop.classList.contains('is-open');
+        const showRecent = !q && recentKeys.length > 0 && Boolean(recentGroup && recentList);
+        const recentRenderedItems = recentList ? Array.from(recentList.querySelectorAll('.cmd-item')) : [];
 
-        // Score & sort matching items within each group by relevance (restores original order when cleared)
+        // Score & sort matching canonical items within each static group by relevance
         const nextGroupPlans = [];
         const nextVisibleList = [];
-        groups.forEach(group => {
+
+        if (showRecent) {
+            recentRenderedItems.forEach(item => nextVisibleList.push(item));
+        }
+
+        staticGroups.forEach(group => {
             const container = group.querySelector('.cmd-group-items');
-            const groupItems = items.filter(it => itemMeta.get(it)?.group === group);
+            const groupItems = canonicalItems.filter(it => itemMeta.get(it)?.group === group);
             const matched = [];
             const excluded = [];
 
@@ -1919,7 +2001,7 @@ function initCommandPalette() {
             nextGroupPlans.push({ group, container, matched, excluded });
         });
 
-        const nextOrderKey = nextVisibleList.map(it => itemMeta.get(it)?.key || '').join('|');
+        const nextOrderKey = nextVisibleList.map(it => it.getAttribute('data-cmd-recent-key') || itemMeta.get(it)?.key || '').join('|');
         const nextVisibleSet = new Set(nextVisibleList);
 
         if (shouldAnimate && nextOrderKey === lastOrderKey) {
@@ -1933,9 +2015,11 @@ function initCommandPalette() {
         const listRect = shouldAnimate ? resultsList.getBoundingClientRect() : null;
         const prevRects = new Map();
         const exitGhosts = [];
+        const allGroups = recentGroup ? [recentGroup, ...staticGroups] : staticGroups;
+        const currentAllItems = Array.from(resultsList.querySelectorAll('.cmd-item:not(.cmd-item-exit-ghost)'));
 
         if (shouldAnimate && listRect) {
-            groups.forEach(group => {
+            allGroups.forEach(group => {
                 if (group.hidden) return;
                 const headerEl = group.querySelector('.cmd-group-header');
                 if (headerEl) {
@@ -1944,13 +2028,12 @@ function initCommandPalette() {
                 }
             });
 
-            items.forEach(item => {
-                if (item.hidden) return;
+            currentAllItems.forEach(item => {
+                if (item.hidden || item.closest('.cmd-group')?.hidden) return;
                 clearInlineFlip(item);
                 const rect = item.getBoundingClientRect();
                 prevRects.set(item, rect);
 
-                // Spawn subtle floating exit ghost only for departing rows currently inside the viewport
                 if (!nextVisibleSet.has(item) && rect.bottom > listRect.top && rect.top < listRect.bottom) {
                     const ghost = item.cloneNode(true);
                     ghost.removeAttribute('id');
@@ -1967,8 +2050,29 @@ function initCommandPalette() {
             });
         }
 
-        // Step 2: RECONCILE — Re-append sorted items and update group visibility & counts
+        // Step 2: RECONCILE — Toggle Recent group and re-append sorted canonical items
         let enterIndex = 0;
+        if (recentGroup) {
+            recentGroup.hidden = !showRecent;
+            if (showRecent) {
+                recentRenderedItems.forEach(item => {
+                    item.hidden = false;
+                    item.classList.remove('is-cmd-entering');
+                    item.style.animationDelay = '';
+                    if (shouldAnimate && !prevVisibleSet.has(item)) {
+                        item.style.animationDelay = `${Math.min(enterIndex * 24, 100)}ms`;
+                        item.classList.add('is-cmd-entering');
+                        enterIndex++;
+                        const cleanup = setTimeout(() => {
+                            item.classList.remove('is-cmd-entering');
+                            item.style.animationDelay = '';
+                        }, 390);
+                        flipCleanupTimers.set(item, cleanup);
+                    }
+                });
+            }
+        }
+
         nextGroupPlans.forEach(({ group, container, matched, excluded }) => {
             if (container) {
                 matched.forEach(({ item }) => {
@@ -2025,16 +2129,14 @@ function initCommandPalette() {
                 resultsList.style.transition = '';
             }
 
-            // Animate departing ghosts smoothly away without disturbing layout
             exitGhosts.forEach(ghost => {
                 resultsList.appendChild(ghost);
                 requestAnimationFrame(() => ghost.classList.add('is-exiting'));
                 setTimeout(() => ghost.remove(), 210);
             });
 
-            // Invert & play surviving items and group headers into their new sorted slots
             const animTargets = [];
-            groups.forEach(group => {
+            allGroups.forEach(group => {
                 if (group.hidden) return;
                 const headerEl = group.querySelector('.cmd-group-header');
                 if (headerEl && prevRects.has(headerEl)) animTargets.push(headerEl);
@@ -2075,6 +2177,7 @@ function initCommandPalette() {
         activeTrigger = fromTrigger || trigger;
         const startRect = activeTrigger && activeTrigger.offsetParent !== null ? activeTrigger.getBoundingClientRect() : null;
 
+        renderRecentItems();
         input.value = '';
         filterCommands({ animate: false });
         resultsList.scrollTop = 0;
@@ -2157,6 +2260,7 @@ function initCommandPalette() {
         const type = item.getAttribute('data-cmd-type');
         const target = item.getAttribute('data-cmd-target');
 
+        recordCommandHistory(type, target);
         closePalette(false);
 
         setTimeout(() => {
@@ -2186,13 +2290,30 @@ function initCommandPalette() {
 
     input.addEventListener('input', () => filterCommands({ animate: true }));
 
-    items.forEach(item => {
-        item.addEventListener('click', () => executeItem(item));
-        item.addEventListener('mouseenter', () => {
-            const visible = getVisibleItems();
-            const idx = visible.indexOf(item);
-            if (idx !== -1) updateHighlight(idx);
+    if (recentClearBtn) {
+        recentClearBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            recentKeys = [];
+            persistRecentKeys();
+            filterCommands({ animate: true });
+            renderRecentItems();
+            input.focus();
         });
+    }
+
+    resultsList.addEventListener('click', (e) => {
+        const item = e.target.closest('.cmd-item:not(.cmd-item-exit-ghost)');
+        if (item && resultsList.contains(item)) {
+            executeItem(item);
+        }
+    });
+
+    resultsList.addEventListener('mouseover', (e) => {
+        const item = e.target.closest('.cmd-item:not(.cmd-item-exit-ghost)');
+        if (!item || !resultsList.contains(item)) return;
+        const visible = getVisibleItems();
+        const idx = visible.indexOf(item);
+        if (idx !== -1 && idx !== highlightedIdx) updateHighlight(idx, false);
     });
 
     document.addEventListener('keydown', (e) => {
@@ -2257,6 +2378,7 @@ function initResumeModal() {
 
     function openModal(triggerEl) {
         if (modal.open) return;
+        window.recordCommandHistory?.('action', 'resume');
         lastFocusedTrigger = triggerEl instanceof HTMLElement ? triggerEl : document.activeElement;
         modal.removeAttribute('data-closing');
         modal.showModal();

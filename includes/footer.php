@@ -40,6 +40,17 @@ $jsVersion = @filemtime(__DIR__ . '/../assets/js/main.js') ?: '2';
         </div>
 
         <div class="cmd-results-list" id="cmdResultsList" role="listbox" aria-label="Available commands">
+            <div class="cmd-group cmd-group--recent" id="cmdRecentGroup" role="group" aria-labelledby="cmdGroupRecent" hidden>
+                <div class="cmd-group-header" id="cmdGroupRecent">
+                    <span class="cmd-group-label">Recent</span>
+                    <div class="cmd-group-header-actions">
+                        <button type="button" class="cmd-recent-clear" id="cmdRecentClearBtn" aria-label="Clear recent history">Clear</button>
+                        <span class="cmd-group-count" id="cmdRecentCount" aria-hidden="true">0</span>
+                    </div>
+                </div>
+                <div class="cmd-group-items" id="cmdRecentList"></div>
+            </div>
+
             <div class="cmd-group" role="group" aria-labelledby="cmdGroupSections">
                 <div class="cmd-group-header" id="cmdGroupSections">
                     <span class="cmd-group-label">Sections</span>
